@@ -119,6 +119,13 @@ $('xp').onclick=backup;
 
 // Calendario: en Android se abre Google Calendar; en el resto, un archivo que abre el calendario del dispositivo.
 function toCal(x){const c=calendar(x);if(/Android/.test(navigator.userAgent))open(c.url,'_blank','noopener');else file(c.ics,'text/calendar','ya-que.ics')}
+// Al apuntar algo con fecha se pregunta; tras tres «No, gracias» seguidos, solo queda el aviso breve.
+let calX=null;
+function offer(v){const soon=v.next>Date.now()?'Saldrá en tu lista el '+date(v.next):'';
+  if(copy().no>2)return toast(soon?'Apuntado. '+soon:'Apuntado',()=>{copy({no:0});toCal(v)},'Añadir al calendario');
+  calX=v;$('ct').textContent=`«${v.t}», ${date(noon(v.due))}. Se abre tu calendario con la tarea ya escrita; allí tienes que guardarla.${soon?' '+soon+'.':''}`;$('cd').showModal()}
+$('ca').onclick=()=>{$('cd').close();copy({no:0});toCal(calX)};
+$('cx').onclick=()=>{$('cd').close();const no=(copy().no||0)+1;copy({no});if(no===3)toast('Ya no te lo preguntaré. Tendrás el botón al abrir cada tarea')};
 $('cal').onclick=()=>toCal({id:cur,t:$('t').value.trim()||all.get(cur).t,due:$('du').value,min:+$('mi').value||10,every:+$('ev').value,take:$('tk').value.trim()});
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;let v=null;try{v=clean(JSON.parse(await f.text()))}catch{}
@@ -173,7 +180,7 @@ function store(){const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw,
   // Cada semana con fecha: se repite ese mismo día. Si empieza más tarde, espera hasta entonces.
   if(v.every===7&&v.due){v.wd=noon(v.due).getDay();if(v.due!==o?.due||o?.every!==7){if(left(v)>6)v.next=start(v.due);else delete v.next}}else delete v.wd;
   $('ed').close();save(v);
-  if(!o&&v.due)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):'Apuntado',()=>toCal(v),'Añadir al calendario');
+  if(!o&&v.due)offer(v);
   else if(!o)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')};
 
 

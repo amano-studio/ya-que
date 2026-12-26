@@ -54,3 +54,4 @@ dialog .row{margin-top:6px}.end{margin-top:22px!important;justify-content:flex-e
 @media(min-width:900px){.sunin{position:sticky}}
 #wk{border:1.5px solid var(--acc);border-radius:14px;padding:12px;margin-top:10px}#wk .lab{margin:0}
 .tip{border:1.5px solid var(--acc);border-radius:16px;padding:14px 16px;margin:16px 0}.tip p{font-size:14px;color:var(--soft)}.tip .row{margin-top:10px}#cw{margin-top:10px}
+#cdt{outline:0}#cdt+.hint{font-size:15px;margin-top:10px;overflow-wrap:anywhere}
