@@ -78,6 +78,11 @@ const srv = http.createServer((q, r) => {
   await p.click('#cn'); assert.equal(await p.locator('.tip').count(), 0);
   await p.evaluate(() => localStorage.removeItem('yaque-copia')); await p.reload(); if (shots) await p.screenshot({path: shots + '/k3.png', fullPage: true});
   await Promise.all([p.waitForEvent('download'), p.click('#cy')]); assert.equal(await p.locator('.tip').count(), 0);
+  // ocultar un momento de serie
+  await p.evaluate(() => { const a = JSON.parse(localStorage.yaque).filter(x => !(x.k === 'i' && x.m.includes('cocina'))); localStorage.yaque = JSON.stringify(a); }); await p.reload();
+  await p.click('#mg'); assert.equal(await p.isDisabled('#h-casa'), true); await p.click('#h-cocina'); assert.equal(await p.innerText('#h-cocina'), 'Mostrar');
+  await p.locator('#h-casa').scrollIntoViewIfNeeded(); if (shots) await p.screenshot({path: shots + '/s3.png'}); await p.click('#mc');
+  assert.doesNotMatch(await p.innerText('#moms'), /cocinar/);
   // copia y restauración
   await p.click('#mg'); await p.waitForFunction(() => /Última copia/.test(document.getElementById('cs').textContent)); if (shots) await p.screenshot({path: shots + '/4.png'});
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#xp')]); const file = await d.path();
@@ -85,6 +90,8 @@ const srv = http.createServer((q, r) => {
   assert.match(await p.innerText('#ttl'), /Aún no hay nada/);
   await p.setInputFiles('#fi', {name: 'c.json', mimeType: 'application/json', buffer: fs.readFileSync(file)});
   await p.waitForSelector('#ruts button');
+  assert.doesNotMatch(await p.innerText('#moms'), /cocinar/);
+  await p.click('#add'); await p.fill('#t', 'Afilar cuchillos cuando voy a cocinar'); await p.click('#f .main'); assert.match(await p.innerText('#moms'), /cocinar/);
   // sin conexión
   await p.evaluate(() => navigator.serviceWorker.ready);
   await p.waitForFunction(() => navigator.serviceWorker.controller);

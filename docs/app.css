@@ -33,6 +33,7 @@ li .tx{flex:1;text-align:left;border:0;padding:6px 0;border-radius:6px}
 .bag input{width:22px;height:22px;accent-color:var(--sun)}.bag :checked+span{text-decoration:line-through;opacity:.7}
 #qt{outline:0}#qi{font-size:15px;overflow-wrap:anywhere}
 .empty{padding:28px 0}.empty p{max-width:52ch;margin:10px 0 18px}
+li.off b{color:var(--soft);font-weight:400}
 details{margin-top:28px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:600}
 input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}
 #q{margin-top:16px}

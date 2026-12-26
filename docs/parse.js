@@ -135,6 +135,7 @@ function clean(raw) {
     const id = str(x?.id, 40);
     if (!id) return [];
     if (x.k === 'm') return str(x.name, 60) ? [{id, k: 'm', name: str(x.name, 60)}] : [];
+    if (x.k === 'h') return id.startsWith('h-') ? [{id, k: 'h'}] : [];
     if (x.k === 'r') return str(x.name, 40) ? [{id, k: 'r', name: str(x.name, 40), m: ids(x.m), time: num(x.time)}] : [];
     if (x.k !== 'i' || !str(x.t, 200)) return [];
     const v = {id, k: 'i', t: str(x.t, 200), m: ids(x.m), min: num(x.min, 10) || 10, take: str(x.take, 100), every: num(x.every), created: num(x.created, Date.now())};

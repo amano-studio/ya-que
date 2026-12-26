@@ -10,8 +10,11 @@ const ruts=()=>[...all.values()].filter(x=>x.k==='r');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const items=()=>[...all.values()].filter(x=>x.k==='i');
 const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
-const moms=()=>[...BASE.map(([id,name])=>({id,name})),...[...all.values()].filter(x=>x.k==='m').map(x=>({...x,name:low(x.name)}))];
-const mname=id=>moms().find(m=>m.id===id)?.name;
+const allMoms=()=>[...BASE.map(([id,name])=>({id,name})),...[...all.values()].filter(x=>x.k==='m').map(x=>({...x,name:low(x.name)}))];
+// Un momento de serie se puede ocultar (doc k:'h'); si algo lo usa, se ve igualmente.
+const uses=id=>items().some(x=>!x.doneAt&&x.m.includes(id))||ruts().some(r=>r.m.includes(id));
+const moms=()=>allMoms().filter(m=>!all.has('h-'+m.id)||uses(m.id));
+const mname=id=>allMoms().find(m=>m.id===id)?.name;
 const live=x=>!x.doneAt&&!(x.next>Date.now());
 const left=x=>x.due?Math.round((new Date(x.due+'T12:00')-new Date(iso(new Date)+'T12:00'))/DAY):null;
 const date=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'short'});
@@ -20,7 +23,7 @@ const dur=n=>n<60?n+' min':Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
 // Guardado en el dispositivo.
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');all=new Map(a.map(x=>[x.id,x]));return true}catch{return false}};
 function commit(){try{localStorage.setItem(KEY,JSON.stringify([...all.values()]))}catch{toast('No se ha podido guardar. Puede que no quede espacio en el dispositivo.')}}
-function write(id,v){if(v)all.set(id,v);else all.delete(id);commit();draw()}
+function write(id,v){if(v?.k==='i')v.m.forEach(m=>all.delete('h-'+m));if(v)all.set(id,v);else all.delete(id);commit();draw()}
 const save=v=>write(v.id,v);
 function toast(m,fn,act='Deshacer'){$('tmsg').textContent=m;$('undo').textContent=act;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
 $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
@@ -84,6 +87,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.m){sel.has(d.m)?sel.delete(d.m):sel.add(d.m);$('q').value='';bag.clear();draw()}
   else if(d.r){const r=all.get(d.r),on=b.getAttribute('aria-pressed')==='true';sel=new Set(on?[]:r.m);time=on?0:r.time;$('q').value='';bag.clear();draw()}
   else if(b.id==='save'){$('rs').textContent=$('say').textContent+(time?' con '+dur(time):'');$('rn').value='';$('rd').showModal()}
+  else if(d.h){const k='h-'+d.h;write(k,all.has(k)?null:{id:k,k:'h'});ml()}
   else if(d.t){time=+d.t;draw()}
   else if(d.ok)done(all.get(d.ok));
   else if(d.ed)edit(all.get(d.ed));
@@ -103,8 +107,9 @@ document.addEventListener('change',e=>{const t=e.target.dataset.b;if(t)e.target.
 $('q').oninput=draw;
 
 // Momentos
-const ml=()=>{$('rh').hidden=ruts().length>0;$('rl').innerHTML=ruts().map(r=>`<li><div class="tx"><b>${esc(r.name)}</b><span>${esc(r.m.map(mname).filter(Boolean).join(' + '))}${r.time?' · '+dur(r.time):''}</span></div><button data-x="${esc(r.id)}">Quitar</button></li>`).join('');$('ml').innerHTML=moms().slice(BASE.length).map(m=>{const n=items().filter(x=>!x.doneAt&&x.m.includes(m.id)).length;return`<li><div class="tx"><b>${esc(m.name)}</b>${n?`<span>${n} pendiente${n>1?'s':''}: muévelas antes de quitarlo</span>`:''}</div><button data-x="${esc(m.id)}" ${n?'disabled':''}>Quitar</button></li>`}).join('')};
-function mom(s){s=s.trim().replace(/^ya que\s+/i,'').replace(/[….]+$/,'');if(!s||dayWord(s))return;s=low(s);const h=moms().find(m=>norm(m.name)===norm(s));if(h)return h.id;const v={id:uid(),k:'m',name:s};save(v);return v.id}
+const base=()=>{const f=document.activeElement?.id;$('mb').innerHTML=BASE.map(([id,name])=>{const n=items().filter(x=>!x.doneAt&&x.m.includes(id)).length,u=uses(id),off=!u&&all.has('h-'+id);return`<li${off?' class="off"':''}><div class="tx"><b>${esc(name)}</b>${u?`<span>${n?n+' pendiente'+(n>1?'s':''):'Está en una rutina'}</span>`:off?'<span>Oculto</span>':''}</div><button id="h-${id}" data-h="${id}" ${u?'disabled':''}>${off?'Mostrar':'Ocultar'}</button></li>`}).join('');if(f?.startsWith('h-'))$(f)?.focus()};
+const ml=()=>{base();$('rh').hidden=ruts().length>0;$('rl').innerHTML=ruts().map(r=>`<li><div class="tx"><b>${esc(r.name)}</b><span>${esc(r.m.map(mname).filter(Boolean).join(' + '))}${r.time?' · '+dur(r.time):''}</span></div><button data-x="${esc(r.id)}">Quitar</button></li>`).join('');$('ml').innerHTML=allMoms().slice(BASE.length).map(m=>{const n=items().filter(x=>!x.doneAt&&x.m.includes(m.id)).length;return`<li><div class="tx"><b>${esc(m.name)}</b>${n?`<span>${n} pendiente${n>1?'s':''}: muévelas antes de quitarlo</span>`:''}</div><button data-x="${esc(m.id)}" ${n?'disabled':''}>Quitar</button></li>`}).join('')};
+function mom(s){s=s.trim().replace(/^ya que\s+/i,'').replace(/[….]+$/,'');if(!s||dayWord(s))return;s=low(s);const h=allMoms().find(m=>norm(m.name)===norm(s));if(h){if(all.has('h-'+h.id))write('h-'+h.id,null);return h.id}const v={id:uid(),k:'m',name:s};save(v);return v.id}
 $('mf').onsubmit=e=>{e.preventDefault();if(dayWord($('mn').value)){$('mn').value='';return toast('Eso es una fecha. Ponla al apuntar la tarea')}mom($('mn').value);$('mn').value='';ml()};
 $('mc').onclick=()=>$('md').close();
 $('rc').onclick=()=>$('rd').close();
