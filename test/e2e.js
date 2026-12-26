@@ -2,7 +2,7 @@ const {chromium} = require('playwright'), http = require('http'), fs = require('
 const root = path.join(__dirname, '../docs'), shots = process.env.SHOTS;
 const type = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
 const srv = http.createServer((q, r) => {
-  const f = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
+  const u = q.url.split('?')[0], f = path.join(root, u === '/' ? 'index.html' : path.normalize(u));
   fs.readFile(f, (e, d) => e ? r.writeHead(404).end() : r.writeHead(200, {'content-type': type[path.extname(f)]}).end(d));
 });
 (async () => {

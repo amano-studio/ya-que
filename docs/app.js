@@ -159,5 +159,12 @@ if(load()){ready=true;draw();navigator.storage?.persist?.().catch(()=>{})}
 else{$('ttl').textContent='No se ha podido leer tu lista';$('sub').textContent='Permite el almacenamiento de este sitio en el navegador y vuelve a abrirla.'}
 addEventListener('storage',e=>{if(e.key===KEY&&load())draw()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)draw()});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Versión nueva: se aplica al momento si no estás a medias de nada; si no, al salir de la app.
+const SW=navigator.serviceWorker;
+if(SW){let had=!!SW.controller,pending=false;
+  const busy=()=>!!document.querySelector('dialog[open]')||(!document.hidden&&(sel.size>0||time>0||!$('toast').hidden));
+  const apply=()=>{if(pending&&!busy()){pending=false;location.reload()}};
+  SW.addEventListener('controllerchange',()=>{if(had){pending=true;apply()}had=true});
+  SW.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)apply();else r.update().catch(()=>{})})).catch(()=>{})}
 }

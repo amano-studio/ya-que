@@ -28,3 +28,11 @@ test('copias: rechaza ajenas y limpia valores', () => {
   eq(clean({data: []}), null);
   eq(clean({app: 'yaque', data: [null, {id: 'a', k: 'i', t: 'x', m: 'no', min: '<b>', created: 1, due: '<i>'}]}), [{id: 'a', k: 'i', t: 'x', m: [], min: 10, take: '', every: 0, created: 1}]);
 });
+test('sw.js corresponde a los archivos publicados', () => {
+  const fs = require('fs'), path = require('path'), os = require('os'), docs = path.join(__dirname, '../docs');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yaque-'));
+  fs.cpSync(docs, tmp, {recursive: true});
+  require('../tools/version.js')(tmp, require('../package.json').version);
+  for (const f of ['sw.js', 'index.html']) eq(String(fs.readFileSync(path.join(docs, f))), String(fs.readFileSync(path.join(tmp, f))), 'Ejecuta npm run version-app');
+  fs.rmSync(tmp, {recursive: true});
+});
