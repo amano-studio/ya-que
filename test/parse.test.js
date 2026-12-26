@@ -1,0 +1,21 @@
+const test = require('node:test'), eq = require('node:assert').deepStrictEqual;
+const {parse, fit, clean} = require('../docs/parse.js');
+const now = new Date(2026, 11, 26); // sábado
+const T = [
+  ['devolver el taladro cuando vea a Luis, 5 min, llevar el taladro', {min: 5, take: 'el taladro', mom: 'veo a Luis', t: 'Devolver el taladro'}],
+  ['devolver el taladro cuando vea a Luis cinco minutos llevar el taladro', {min: 5, take: 'el taladro', mom: 'veo a Luis', t: 'Devolver el taladro'}],
+  ['cambiar el filtro cada tres meses cuando vaya a cocinar media hora', {every: 90, min: 30, mom: 'voy a cocinar', t: 'Cambiar el filtro'}],
+  ['Llevar el coche al taller antes del viernes, una hora', {min: 60, due: '2027-01-01', t: 'Llevar el coche al taller'}],
+  ['pagar el recibo antes del 5 de enero', {due: '2027-01-05', t: 'Pagar el recibo'}],
+  ['pagar antes del 30/12', {due: '2026-12-30', t: 'Pagar'}],
+  ['cuando vaya al súper comprar', {mom: 'voy al súper comprar', t: ''}],
+  ['cuando salga de casa, tirar el vidrio', {mom: 'salgo de casa', t: 'Tirar el vidrio'}],
+  ['comprar 2 hojas de lija', {t: 'Comprar 2 hojas de lija'}],
+  ['una hora y media ordenar fotos', {min: 90, t: 'Ordenar fotos'}],
+];
+for (const [s, r] of T) test(s, () => eq(parse(s, now), r));
+test('reparto por tiempo', () => eq(fit([{min: 10}, {min: 10}, {min: 5}], 15), [[{min: 10}, {min: 5}], [{min: 10}]]));
+test('copias: rechaza ajenas y limpia valores', () => {
+  eq(clean({data: []}), null);
+  eq(clean({app: 'yaque', data: [null, {id: 'a', k: 'i', t: 'x', m: 'no', min: '<b>', created: 1, due: '<i>'}]}), [{id: 'a', k: 'i', t: 'x', m: [], min: 10, take: '', every: 0, created: 1}]);
+});

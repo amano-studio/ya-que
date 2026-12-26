@@ -1,0 +1,48 @@
+const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '../docs'), shots = process.env.SHOTS;
+const type = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
+const srv = http.createServer((q, r) => {
+  const f = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => e ? r.writeHead(404).end() : r.writeHead(200, {'content-type': type[path.extname(f)]}).end(d));
+});
+(async () => {
+  await new Promise(ok => srv.listen(0, ok));
+  const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), errs = [];
+  const c = await b.newContext({viewport: {width: 390, height: 844}});
+  await c.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { setTimeout(() => { this.onresult({results: [[{transcript: 'pedir la receta cuando vea a mamá cinco minutos llevar la tarjeta'}]]}); this.onend(); }, 50); } stop() {} abort() {} }; });
+  const p = await c.newPage(); p.setDefaultTimeout(5000);
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await p.goto(url);
+  if (shots) await p.screenshot({path: shots + '/1.png'});
+  await p.click('#ex');
+  // rutina
+  await p.click('[data-t="15"]'); await p.click('#save'); await p.fill('#rn', 'Recados <b>'); await p.click('#rf .main');
+  assert.equal(await p.innerText('#ruts'), 'Recados <b>');
+  assert.equal(await p.locator('#save').count(), 0);
+  await p.click('#ruts button'); assert.equal(await p.innerText('#say'), 'Ya que…');
+  await p.click('#ruts button'); assert.match(await p.innerText('#say'), /salgo de casa y voy al súper/);
+  if (shots) await p.screenshot({path: shots + '/2.png'});
+  // voz
+  await p.click('#mic'); await p.waitForFunction(() => document.getElementById('nm').value === 'veo a mamá');
+  assert.equal(await p.inputValue('#tk'), 'la tarjeta'); assert.equal(await p.inputValue('#mi'), '5');
+  if (shots) await p.screenshot({path: shots + '/3.png'});
+  await p.click('#f .main'); assert.match(await p.innerText('#moms'), /veo a mamá/);
+  // copia y restauración
+  await p.click('#mg'); if (shots) await p.screenshot({path: shots + '/4.png'});
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('#xp')]); const file = await d.path();
+  await p.click('#mc'); await p.evaluate(() => localStorage.clear()); await p.reload();
+  assert.match(await p.innerText('#ttl'), /Aún no hay nada/);
+  await p.setInputFiles('#fi', {name: 'c.json', mimeType: 'application/json', buffer: fs.readFileSync(file)});
+  await p.waitForSelector('#ruts button');
+  // sin conexión
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.waitForFunction(() => navigator.serviceWorker.controller);
+  await new Promise(ok => { srv.close(ok); srv.closeAllConnections(); });
+  const before = errs.length; await p.reload();
+  assert.match(await p.innerText('main'), /Pedir la receta/);
+  assert.equal(await p.evaluate(() => document.fonts.ready.then(() => document.fonts.check('700 20px Gabarito'))), true);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  assert.deepEqual(errs.slice(0, before), []);
+  console.log('e2e correcto'); await b.close();
+})().catch(e => { console.error(e); process.exit(1); });

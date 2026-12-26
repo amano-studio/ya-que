@@ -1,0 +1,1 @@
+{"name":"ya-que","version":"1.0.0","private":true,"scripts":{"start":"python3 -m http.server 8080 -d docs","test":"node --test test/parse.test.js","e2e":"node test/e2e.js"}}

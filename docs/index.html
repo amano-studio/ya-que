@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Ya que</title>
+<meta name="description" content="Recados organizados por momentos: di qué vas a hacer y te dice qué puedes aprovechar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd02e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div id="app">
+<section class="sun"><div class="sunin">
+<h1 id="say" aria-live="polite">Ya que…</h1>
+<div id="rw" hidden><p>Tus rutinas</p><div class="row" id="ruts"></div></div>
+<p id="qp">¿Qué vas a hacer? Marca uno o varios</p><div class="row" id="moms"></div>
+<p>¿Cuánto tiempo tienes?</p><div class="row" id="time"></div>
+</div></section>
+<main class="list">
+<div class="head"><div><h2 id="ttl">Cargando…</h2><p class="sub" id="sub"></p></div><div class="row"><button class="main" id="add" disabled>Apuntar algo</button><button class="mic" id="mic" aria-label="Apuntar por voz" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3"/></svg></button></div></div>
+<input id="q" type="search" placeholder="Buscar" aria-label="Buscar" hidden>
+<div id="out"></div><p class="hint" id="note"></p>
+</main></div>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Deshacer</button></div>
+
+<dialog id="ed" aria-labelledby="edt"><form id="f">
+<h2 id="edt">Apuntar algo</h2>
+<label for="t">¿Qué hay que hacer?</label><div class="say"><input id="t" required maxlength="200" autocomplete="off" placeholder="Devolver el taladro cuando vea a Luis, 5 min"><button type="button" class="mic" id="mic2" aria-label="Dictar" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3"/></svg></button></div>
+<p class="hint" id="th">Escríbelo de corrido: entiende «cuando vaya al súper», «10 min», «cada 3 meses», «antes del viernes» y «, llevar la bolsa».</p>
+<p class="lab">Ya que…</p><div class="row" id="fm"></div>
+<label>Otro momento<input id="nm" maxlength="60" autocomplete="off" placeholder="veo a mi madre, paso por el taller"></label>
+<label>Hay que llevar<input id="tk" maxlength="100" autocomplete="off" placeholder="Nada"></label>
+<div class="two"><label>Minutos<input id="mi" type="number" min="1" max="999" inputmode="numeric" value="10"></label>
+<label>Se repite<select id="ev"><option value="0">No</option></select></label></div>
+<label>Fecha tope, si la tiene<input id="du" type="date"></label>
+<div class="row end"><button type="button" class="del" id="del">Borrar</button><button type="button" id="no">Cancelar</button><button class="main">Guardar</button></div>
+</form></dialog>
+<dialog id="md" aria-labelledby="mdt"><h2 id="mdt" tabindex="-1" autofocus>Ajustes</h2>
+<div id="inst"><h3>Instalar en este dispositivo</h3><button class="main" id="ib" hidden>Instalar Ya que</button><p class="hint" id="ih">En iPhone o iPad: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio». En Android: menú del navegador y «Instalar aplicación».</p></div>
+<h3>Momentos propios</h3><form id="mf"><label for="mn">Añadir uno, en primera persona</label><div class="say"><input id="mn" required maxlength="60" autocomplete="off" placeholder="veo a mi madre"><button class="main">Añadir</button></div></form><ul id="ml"></ul>
+<h3>Rutinas</h3><p class="hint" id="rh">Marca varios momentos en la pantalla principal y pulsa «Guardar como rutina».</p><ul id="rl"></ul>
+<h3>Copia de seguridad</h3><p class="hint">Tu lista vive solo en este dispositivo. Guarda una copia de vez en cuando o úsala para pasarla a otro.</p><div class="row"><button id="xp">Guardar copia</button><button id="im">Abrir una copia</button><input id="fi" type="file" accept=".json,application/json" hidden></div>
+<div class="row end"><button id="mc">Cerrar</button></div></dialog>
+<dialog id="rd" aria-labelledby="rdt"><h2 id="rdt">Guardar como rutina</h2><form id="rf"><p class="hint" id="rs"></p><label>Nombre<input id="rn" required maxlength="40" autocomplete="off" placeholder="Sábado de recados"></label><div class="row end"><button type="button" id="rc">Cancelar</button><button class="main">Guardar</button></div></form></dialog>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body></html>

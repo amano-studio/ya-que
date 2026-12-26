@@ -1,0 +1,2 @@
+{"id":"./","name":"Ya que","short_name":"Ya que","description":"Recados organizados por momentos.","lang":"es","start_url":"./","scope":"./","display":"standalone","background_color":"#ffd02e","theme_color":"#ffd02e",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
