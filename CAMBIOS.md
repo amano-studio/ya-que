@@ -16,3 +16,6 @@ git revert $(git log --format=%h --grep='^Simplificación 2:' | tail -1)
 # subir la versión en package.json
 npm run version-app && npm test && npm run e2e && npm run e2e-update
 ```
+
+La 1 y la 4 cambian el mismo texto de ayuda (`#th` en `docs/index.html`). Al quitar solo la 1, git avisa de un
+conflicto ahí: quédate con lo que había antes de la 1, salvo esa línea, que es de la 4. Comprobado: las pruebas pasan.
