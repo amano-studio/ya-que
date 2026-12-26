@@ -28,13 +28,14 @@
 <label for="t">¿Qué hay que hacer?</label><div class="say"><input id="t" required maxlength="200" autocomplete="off" placeholder="Devolver el taladro cuando vea a Luis, 5 min"><button type="button" class="mic" id="mic2" aria-label="Dictar" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3"/></svg></button></div>
 <div id="wk" hidden><p class="lab" id="wq"></p><div class="row" id="wr"></div></div>
 <p class="hint" id="th">Escríbelo de corrido: entiende «cuando vaya al súper», «10 min», «cada 3 meses», «mañana», «el lunes» y «, llevar la bolsa».</p>
-<p class="lab">¿En qué momento te viene bien?</p><p class="hint">Marca uno o varios. Cuando llegue ese momento, tócalo en la pantalla principal y saldrá esta tarea.</p><div class="row" id="fm"></div>
-<label>¿Otra situación? Escríbela<input id="nm" maxlength="60" autocomplete="off" placeholder="recojo a mi hijo del cole" aria-describedby="nh"></label><p class="hint" id="nh"></p>
-<label>¿Tienes que llevar algo?<input id="tk" maxlength="100" autocomplete="off" placeholder="El tique, el DNI, una bolsa"></label>
-<div class="two"><label>Minutos que tardas<input id="mi" type="number" min="1" max="999" inputmode="numeric" value="10"></label>
-<label>¿Se repite?<select id="ev"><option value="0">No</option></select></label></div>
+<p class="lab">¿En qué momento te viene bien?</p><p class="hint">Marca uno o varios.</p><div class="row" id="fm"></div>
+<div id="nw" hidden><label class="lab">¿Otra situación? Escríbela<input id="nm" maxlength="60" autocomplete="off" placeholder="recojo a mi hijo del cole" aria-describedby="nh"></label><p class="hint" id="nh"></p></div>
 <label>¿Hasta qué día puedes hacerlo?<input id="du" type="date" aria-describedby="dh"></label><p class="hint" id="dh">Déjalo vacío si no hay prisa.</p><div id="cw" hidden><button type="button" id="cal">Añadir al calendario</button><p class="hint">Se abre tu calendario con la tarea ya escrita, para que te avise él. Allí tienes que guardarla.</p></div>
-<div class="row end"><button type="button" class="del" id="del">Borrar</button><button type="button" id="no">Cancelar</button><button class="main">Guardar</button></div>
+<details id="more"><summary>Más detalles <span class="hint" id="mt"></span></summary>
+<label class="lab">¿Tienes que llevar algo?<input id="tk" maxlength="100" autocomplete="off" placeholder="El tique, el DNI, una bolsa"></label>
+<div class="two"><label>Minutos que tardas<input id="mi" type="number" min="1" max="999" inputmode="numeric" value="10"></label>
+<label>¿Se repite?<select id="ev"><option value="0">No</option></select></label></div></details>
+<div class="row end stick"><button type="button" class="del" id="del">Borrar</button><button type="button" id="no">Cancelar</button><button class="main">Guardar</button></div>
 </form></dialog>
 <dialog id="md" aria-labelledby="mdt"><h2 id="mdt" tabindex="-1" autofocus>Ajustes</h2>
 <div id="inst"><h3>Instalar en este dispositivo</h3><button class="main" id="ib" hidden>Instalar Ya que</button><p class="hint" id="ih">En iPhone o iPad: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio». En Android: menú del navegador y «Instalar aplicación».</p></div>

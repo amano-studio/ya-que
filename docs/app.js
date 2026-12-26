@@ -94,6 +94,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.x){const p=all.get(d.x);if(p.k==='m')ruts().filter(r=>r.m.includes(p.id)).forEach(r=>{const m=r.m.filter(i=>i!==p.id);write(r.id,m.length?{...r,m}:null)});write(d.x,null);ml()}
   else if(b.id==='ex')examples();
   else if(b.id==='nx'){const used=items().filter(x=>!x.ex).flatMap(x=>x.m);[...all.values()].filter(x=>x.ex&&!used.includes(x.id)).forEach(x=>write(x.id,null))}
+  else if(b.id==='fo'){other=true;fm();$('nm').focus()}
   else if(b.id==='mg'){ml();cstate();$('md').showModal()}
   else if(b.id==='cy')backup();
   else if(b.id==='cn'){copy({later:Date.now()+7*DAY});draw()}
@@ -136,7 +137,12 @@ $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)retur
 const HINT=$('th').textContent,NHINT='Una situación tuya que se repita: «veo a mi madre», «paso por el taller». Se quedará como botón.';
 // Si alguien escribe «hoy» como situación, pasa a ser la fecha.
 function toDate(){const d=dayWord($('nm').value);if(!d)return;$('nm').value='';$('du').value=d;touched.add('du');$('nh').textContent='Eso es una fecha: la he puesto abajo, en «¿Hasta qué día puedes hacerlo?».'}
-const fm=()=>{const f=document.activeElement?.id;$('fm').innerHTML=moms().map(m=>`<button type="button" id="f-${esc(m.id)}" data-f="${esc(m.id)}" aria-pressed="${fsel.has(m.id)}">${esc(m.name)}</button>`).join('');if(f?.startsWith('f-'))$(f)?.focus()};
+// Ficha corta: «Otra situación» y los detalles solo se abren si hacen falta.
+let other=false;
+const det=()=>$('mt').textContent=[dur(+$('mi').value||10),+$('ev').value?$('ev').selectedOptions[0].text.toLowerCase():'',$('tk').value.trim()&&'llevar '+$('tk').value.trim()].filter(Boolean).join(' · ');
+$('f').addEventListener('invalid',()=>$('more').open=true,true);
+const fm=()=>{const f=document.activeElement?.id;$('fm').innerHTML=moms().map(m=>`<button type="button" id="f-${esc(m.id)}" data-f="${esc(m.id)}" aria-pressed="${fsel.has(m.id)}">${esc(m.name)}</button>`).join('')+'<button type="button" id="fo">+ Otra</button>';
+  $('nw').hidden=!other&&!$('nm').value;$('fo').hidden=!$('nw').hidden;if(f?.startsWith('f-'))$(f)?.focus()};
 const setEv=v=>{if(![...$('ev').options].some(o=>+o.value===v))$('ev').add(new Option('Cada '+v+' días',v));$('ev').value=v};
 // «el lunes»: pregunta qué lunes. wk = días nombrados en la frase.
 let wk=null;
@@ -157,18 +163,18 @@ function suggest(t){const n=norm(t)+' ',ids=[...new Set(HINTS.filter(([r])=>r.te
   $('s1').innerHTML=ids.map(i=>b(M.find(m=>m.id===i))).join('');$('s2').innerHTML=M.filter(m=>!ids.includes(m.id)).map(b).join('');$('sd').showModal()}
 $('sb').onclick=()=>$('sd').close();$('sn').onclick=()=>{$('sd').close();store()};
 
-function edit(x){wk=null;week();cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
+function edit(x){other=false;wk=null;week();cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
   $('edt').textContent=x?'Editar':'Apuntar algo';$('th').hidden=!!x;$('th').textContent=HINT;$('nh').textContent=NHINT;$('del').hidden=!x;
   $('t').value=x?.t||'';$('nm').value='';$('tk').value=x?.take||'';$('mi').value=x?.min||10;setEv(x?.every||0);$('du').value=x?.due||'';
-  week();fm();$('ed').showModal();$('t').focus()}
+  $('more').open=!!x&&!!(x.take||x.every||x.min!==10);det();week();fm();$('ed').showModal();$('t').focus()}
 $('t').oninput=()=>{const p=parse($('t').value);
   if(cur){if(!$('du').value||wk){days(p);week()}return}
   days(p);
-  if(!touched.has('mi'))$('mi').value=p.min||10;if(!touched.has('ev'))setEv(p.every||0);if(!touched.has('du'))$('du').value=p.due||'';if(!touched.has('tk'))$('tk').value=p.take||'';week();
+  if(!touched.has('mi'))$('mi').value=p.min||10;if(!touched.has('ev'))setEv(p.every||0);if(!touched.has('du'))$('du').value=p.due||'';if(!touched.has('tk'))$('tk').value=p.take||'';if(p.min||p.every||p.take)$('more').open=true;det();week();
   if(!touched.has('m')&&!touched.has('nm')){const h=p.mom&&(moms().find(m=>norm(m.name)===norm(p.mom))||BASE.slice(1,4).map(([id,name])=>({id,name})).find(m=>norm(p.mom).split(' ').at(-1)===m.id));
     if(p.mom||auto)fsel=new Set(p.mom?(h?[h.id]:[]):sel);auto=p.mom||null;$('nm').value=p.mom&&!h?p.mom:'';fm()}};
 $('nm').addEventListener('change',toDate);$('nm').addEventListener('input',()=>$('nh').textContent=NHINT);
-for(const i of['mi','ev','du','tk','nm'])$(i).addEventListener('input',()=>touched.add(i));
+for(const i of['mi','ev','du','tk','nm'])$(i).addEventListener('input',()=>{touched.add(i);det()});
 $('no').onclick=()=>$('ed').close();
 $('del').onclick=()=>{const p=all.get(cur);$('ed').close();if(p){write(p.id,null);toast('Borrado',()=>save(p))}};
 $('f').onsubmit=e=>{e.preventDefault();toDate();if(!$('t').value.trim())return;

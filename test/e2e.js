@@ -25,11 +25,15 @@ const srv = http.createServer((q, r) => {
   if (shots) await p.screenshot({path: shots + '/2.png'});
   // voz
   await p.click('#mic'); await p.waitForFunction(() => document.getElementById('nm').value === 'veo a mamá');
-  assert.equal(await p.inputValue('#tk'), 'la tarjeta'); assert.equal(await p.inputValue('#mi'), '5');
+  assert.equal(await p.isVisible('#tk'), true); assert.equal(await p.inputValue('#tk'), 'la tarjeta'); assert.equal(await p.inputValue('#mi'), '5');
   if (shots) await p.screenshot({path: shots + '/3.png'});
   await p.click('#f .main'); assert.match(await p.innerText('#moms'), /veo a mamá/);
   // «hoy» como situación pasa a fecha; las situaciones van en minúscula
-  await p.click('#add'); await p.fill('#t', 'Ir a comprar'); await p.fill('#nm', 'Hoy'); await p.press('#nm', 'Tab');
+  await p.click('#add'); await p.fill('#t', 'Ir a comprar');
+  // ficha corta: lo secundario está plegado y Guardar siempre a la vista
+  assert.equal(await p.isVisible('#tk'), false); assert.equal(await p.innerText('#mt'), '10 min');
+  assert.equal(await p.locator('#f .main').evaluate(e => e.getBoundingClientRect().bottom < innerHeight), true);
+  if (shots) await p.screenshot({path: shots + '/s1.png'}); await p.click('#fo'); await p.fill('#nm', 'Hoy'); await p.press('#nm', 'Tab');
   assert.equal(await p.inputValue('#nm'), ''); assert.notEqual(await p.inputValue('#du'), '');
   await p.fill('#nm', 'Recojo a mi hijo del cole');
   if (shots) { await p.screenshot({path: shots + '/5.png'}); await p.locator('#ed').evaluate(d => d.scrollTo(0, 9999)); await p.screenshot({path: shots + '/6.png'}); }

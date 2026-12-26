@@ -35,6 +35,9 @@ li .tx{flex:1;text-align:left;border:0;padding:6px 0;border-radius:6px}
 details{margin-top:28px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:600}
 input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}
 #q{margin-top:16px}
+#more{margin-top:18px}#more .lab:first-of-type{margin-top:4px}#fo{border-style:dashed}
+.stick{position:sticky;bottom:-22px;background:var(--bg);margin-inline:-22px;padding:12px 22px 22px;margin-bottom:-22px;border-top:1px solid var(--line)}
+@media(max-width:380px){.stick{padding-inline:14px;gap:6px}.stick button{padding-inline:8px}}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow:auto}
 dialog::backdrop{background:#000a}
 dialog form>label,.two label,.lab{display:block;font-weight:600;margin-top:16px}dialog label input,dialog label select{margin-top:4px;font-weight:400}
