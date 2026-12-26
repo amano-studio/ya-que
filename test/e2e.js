@@ -28,6 +28,13 @@ const srv = http.createServer((q, r) => {
   assert.equal(await p.inputValue('#tk'), 'la tarjeta'); assert.equal(await p.inputValue('#mi'), '5');
   if (shots) await p.screenshot({path: shots + '/3.png'});
   await p.click('#f .main'); assert.match(await p.innerText('#moms'), /veo a mamá/);
+  // «hoy» como situación pasa a fecha; las situaciones van en minúscula
+  await p.click('#add'); await p.fill('#t', 'Ir a comprar'); await p.fill('#nm', 'Hoy'); await p.press('#nm', 'Tab');
+  assert.equal(await p.inputValue('#nm'), ''); assert.notEqual(await p.inputValue('#du'), '');
+  await p.fill('#nm', 'Recojo a mi hijo del cole');
+  if (shots) { await p.screenshot({path: shots + '/5.png'}); await p.locator('#ed').evaluate(d => d.scrollTo(0, 9999)); await p.screenshot({path: shots + '/6.png'}); }
+  await p.click('#f .main');
+  assert.match(await p.innerText('#moms'), /recojo a mi hijo del cole/); assert.doesNotMatch(await p.innerText('#moms'), /hoy/i);
   // copia y restauración
   await p.click('#mg'); if (shots) await p.screenshot({path: shots + '/4.png'});
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#xp')]); const file = await d.path();

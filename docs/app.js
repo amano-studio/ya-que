@@ -8,7 +8,8 @@ let all=new Map,sel=new Set,time=0,bag=new Set,ready=false,undoFn=null,tt,cur=nu
 const ruts=()=>[...all.values()].filter(x=>x.k==='r');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const items=()=>[...all.values()].filter(x=>x.k==='i');
-const moms=()=>[...BASE.map(([id,name])=>({id,name})),...[...all.values()].filter(x=>x.k==='m')];
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const moms=()=>[...BASE.map(([id,name])=>({id,name})),...[...all.values()].filter(x=>x.k==='m').map(x=>({...x,name:low(x.name)}))];
 const mname=id=>moms().find(m=>m.id===id)?.name;
 const live=x=>!x.doneAt&&!(x.next>Date.now());
 const left=x=>x.due?Math.round((new Date(x.due+'T12:00')-new Date(iso(new Date)+'T12:00'))/DAY):null;
@@ -95,8 +96,8 @@ $('q').oninput=draw;
 
 // Momentos
 const ml=()=>{$('rh').hidden=ruts().length>0;$('rl').innerHTML=ruts().map(r=>`<li><div class="tx"><b>${esc(r.name)}</b><span>${esc(r.m.map(mname).filter(Boolean).join(' + '))}${r.time?' · '+dur(r.time):''}</span></div><button data-x="${esc(r.id)}">Quitar</button></li>`).join('');$('ml').innerHTML=moms().slice(BASE.length).map(m=>{const n=items().filter(x=>!x.doneAt&&x.m.includes(m.id)).length;return`<li><div class="tx"><b>${esc(m.name)}</b>${n?`<span>${n} pendiente${n>1?'s':''}: muévelas antes de quitarlo</span>`:''}</div><button data-x="${esc(m.id)}" ${n?'disabled':''}>Quitar</button></li>`}).join('')};
-function mom(s){s=s.trim().replace(/^ya que\s+/i,'').replace(/[….]+$/,'');if(!s)return;const h=moms().find(m=>norm(m.name)===norm(s));if(h)return h.id;const v={id:uid(),k:'m',name:s};save(v);return v.id}
-$('mf').onsubmit=e=>{e.preventDefault();mom($('mn').value);$('mn').value='';ml()};
+function mom(s){s=s.trim().replace(/^ya que\s+/i,'').replace(/[….]+$/,'');if(!s||dayWord(s))return;s=low(s);const h=moms().find(m=>norm(m.name)===norm(s));if(h)return h.id;const v={id:uid(),k:'m',name:s};save(v);return v.id}
+$('mf').onsubmit=e=>{e.preventDefault();if(dayWord($('mn').value)){$('mn').value='';return toast('Eso es una fecha. Ponla al apuntar la tarea')}mom($('mn').value);$('mn').value='';ml()};
 $('mc').onclick=()=>$('md').close();
 $('rc').onclick=()=>$('rd').close();
 $('rf').onsubmit=e=>{e.preventDefault();const name=$('rn').value.trim();if(!name)return;$('rd').close();save({id:uid(),k:'r',name,m:[...sel],time});toast('Rutina guardada')};
@@ -109,21 +110,24 @@ $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)retur
   const p=new Map(all);v.forEach(x=>all.set(x.id,x));commit();draw();toast(`Copia abierta: ${v.filter(x=>x.k==='i').length} recados añadidos o actualizados`,()=>{all=p;commit();draw()})};
 
 // Ficha
-const HINT=$('th').textContent;
+const HINT=$('th').textContent,NHINT='Una situación tuya que se repita: «veo a mi madre», «paso por el taller». Se quedará como botón.';
+// Si alguien escribe «hoy» como situación, pasa a ser la fecha.
+function toDate(){const d=dayWord($('nm').value);if(!d)return;$('nm').value='';$('du').value=d;touched.add('du');$('nh').textContent='Eso es una fecha: la he puesto abajo, en «¿Hasta qué día puedes hacerlo?».'}
 const fm=()=>{const f=document.activeElement?.id;$('fm').innerHTML=moms().map(m=>`<button type="button" id="f-${esc(m.id)}" data-f="${esc(m.id)}" aria-pressed="${fsel.has(m.id)}">${esc(m.name)}</button>`).join('');if(f?.startsWith('f-'))$(f)?.focus()};
 const setEv=v=>{if(![...$('ev').options].some(o=>+o.value===v))$('ev').add(new Option('Cada '+v+' días',v));$('ev').value=v};
 function edit(x){cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
-  $('edt').textContent=x?'Editar':'Apuntar algo';$('th').hidden=!!x;$('th').textContent=HINT;$('del').hidden=!x;
+  $('edt').textContent=x?'Editar':'Apuntar algo';$('th').hidden=!!x;$('th').textContent=HINT;$('nh').textContent=NHINT;$('del').hidden=!x;
   $('t').value=x?.t||'';$('nm').value='';$('tk').value=x?.take||'';$('mi').value=x?.min||10;setEv(x?.every||0);$('du').value=x?.due||'';
   fm();$('ed').showModal();$('t').focus()}
 $('t').oninput=()=>{if(cur)return;const p=parse($('t').value);
   if(!touched.has('mi'))$('mi').value=p.min||10;if(!touched.has('ev'))setEv(p.every||0);if(!touched.has('du'))$('du').value=p.due||'';if(!touched.has('tk'))$('tk').value=p.take||'';
   if(!touched.has('m')&&!touched.has('nm')){const h=p.mom&&(moms().find(m=>norm(m.name)===norm(p.mom))||BASE.slice(1,4).map(([id,name])=>({id,name})).find(m=>norm(p.mom).split(' ').at(-1)===m.id));
     if(p.mom||auto)fsel=new Set(p.mom?(h?[h.id]:[]):sel);auto=p.mom||null;$('nm').value=p.mom&&!h?p.mom:'';fm()}};
+$('nm').addEventListener('change',toDate);$('nm').addEventListener('input',()=>$('nh').textContent=NHINT);
 for(const i of['mi','ev','du','tk','nm'])$(i).addEventListener('input',()=>touched.add(i));
 $('no').onclick=()=>$('ed').close();
 $('del').onclick=()=>{const p=all.get(cur);$('ed').close();if(p){write(p.id,null);toast('Borrado',()=>save(p))}};
-$('f').onsubmit=e=>{e.preventDefault();const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw).t||raw;if(!t)return;
+$('f').onsubmit=e=>{e.preventDefault();toDate();const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw).t||raw;if(!t)return;
   const n=mom($('nm').value);if(n)fsel.add(n);
   const v={...(o||{id:uid(),k:'i',created:Date.now()}),t,m:[...fsel],min:Math.max(1,Math.round(+$('mi').value)||10),take:$('tk').value.trim(),every:+$('ev').value};
   if($('du').value)v.due=$('du').value;else delete v.due;if(!v.every)delete v.next;delete v.ex;

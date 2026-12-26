@@ -1,5 +1,5 @@
 const test = require('node:test'), eq = require('node:assert').deepStrictEqual;
-const {parse, fit, clean} = require('../docs/parse.js');
+const {parse, dayWord, fit, clean} = require('../docs/parse.js');
 const now = new Date(2026, 11, 26); // sábado
 const T = [
   ['devolver el taladro cuando vea a Luis, 5 min, llevar el taladro', {min: 5, take: 'el taladro', mom: 'veo a Luis', t: 'Devolver el taladro'}],
@@ -11,9 +11,18 @@ const T = [
   ['cuando vaya al súper comprar', {mom: 'voy al súper comprar', t: ''}],
   ['cuando salga de casa, tirar el vidrio', {mom: 'salgo de casa', t: 'Tirar el vidrio'}],
   ['comprar 2 hojas de lija', {t: 'Comprar 2 hojas de lija'}],
+  ['llamar al banco mañana', {due: '2026-12-27', t: 'Llamar al banco'}],
+  ['hoy comprar pan', {due: '2026-12-26', t: 'Comprar pan'}],
+  ['tirar el vidrio cuando salga de casa hoy, 5 min', {min: 5, due: '2026-12-26', mom: 'salgo de casa', t: 'Tirar el vidrio'}],
+  ['pagar la multa antes de pasado mañana', {due: '2026-12-28', t: 'Pagar la multa'}],
+  ['mañana por la tarde llamar a Ana', {due: '2026-12-27', t: 'Mañana por la tarde llamar a Ana'}],
+  ['correr por la mañana', {t: 'Correr por la mañana'}],
+  ['leer el periódico de hoy', {t: 'Leer el periódico de hoy'}],
+  ['preparar la ropa de mañana', {t: 'Preparar la ropa de mañana'}],
   ['una hora y media ordenar fotos', {min: 90, t: 'Ordenar fotos'}],
 ];
 for (const [s, r] of T) test(s, () => eq(parse(s, now), r));
+test('fecha suelta', () => eq(['Hoy', 'mañana', 'hoy salgo'].map(s => dayWord(s, now)), ['2026-12-26', '2026-12-27', null]));
 test('reparto por tiempo', () => eq(fit([{min: 10}, {min: 10}, {min: 5}], 15), [[{min: 10}, {min: 5}], [{min: 10}]]));
 test('copias: rechaza ajenas y limpia valores', () => {
   eq(clean({data: []}), null);

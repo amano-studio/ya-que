@@ -7,6 +7,12 @@ const MONTH = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 const END = '(?![a-záéíóúñ])';
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
+// «hoy», «mañana» o «pasado mañana» como fecha; null si es otra cosa.
+function dayWord(s, now = new Date()) {
+  const n = ['hoy', 'manana', 'pasado manana'].indexOf(norm(s).replace(/^(para|hasta) /, ''));
+  return n < 0 ? null : iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
+}
+
 function parse(s, now = new Date()) {
   const r = {};
   let m;
@@ -33,6 +39,14 @@ function parse(s, now = new Date()) {
   else if (m = cut(/,?\s*antes del\s+(domingo|lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado)/i)) {
     const w = WDAY.indexOf(norm(m[1]));
     r.due = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((w - now.getDay() + 7) % 7 || 7)));
+  }
+
+  // No confunde «por la mañana» ni «el pan de hoy» con una fecha.
+  if (!r.due) {
+    const D = '(pasado mañana|mañana|hoy)';
+    if (m = s.match(new RegExp('^\\s*' + D + '\\s+por la\\s', 'i'))) r.due = dayWord(m[1], now);
+    else if ((m = cut(new RegExp('^\\s*(?:para )?' + D + '(?=[\\s,])', 'i')))
+      || (m = cut(new RegExp('(?<!(?:^|\\s)(?:de|del|la|el|las|esta|cada|una|por|lo|y))(?:,\\s*|\\s+)(?:(?:para|hasta|antes de)\\s+)?' + D + '(?=\\s*(?:[,.]|$)|\\s+(?:cuando|ya que|y llev|llev))', 'i')))) r.due = dayWord(m[1], now);
   }
 
   const TAKE = 'llev(?:ar|o|ando)\\s+([^,]+?)(?=,|\\s+cuando\\s|\\s*$)';
@@ -80,4 +94,4 @@ function clean(raw) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = {parse, norm, fit, clean, iso};
+if (typeof module !== 'undefined') module.exports = {parse, dayWord, norm, fit, clean, iso};
