@@ -46,7 +46,7 @@ dialog .row{margin-top:6px}.end{margin-top:22px!important;justify-content:flex-e
 #toast button{border:0;font-weight:600;text-decoration:underline}[hidden]{display:none!important}
 @media(max-width:600px){.sun .row{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}.sun .row button{flex:none}.sun h1{margin-bottom:14px}.sun .row+p{margin-top:12px}}
 @media(min-width:900px){#app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100vh}.sunin{position:sticky;top:48px}}
-#save{border-style:dashed}
+#save{border-style:dashed;display:block;margin-top:10px}#save+p{margin-top:22px}
 .mic{display:grid;place-items:center;width:46px;padding:0;flex:none}.mic[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--bg)}
 .say{display:flex;gap:8px;margin-top:4px}#ed .say input{margin:0}
 .say .main{flex:none}#rw{margin-bottom:20px}#mdt{outline:0}

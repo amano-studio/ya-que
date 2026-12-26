@@ -43,7 +43,7 @@ function draw(){
   $('moms').innerHTML=M.map(m=>{const n=A.filter(x=>x.m.includes(m.id)).length;return`<button id="m-${esc(m.id)}" data-m="${esc(m.id)}" aria-pressed="${sel.has(m.id)}">${esc(m.name)}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
   const RU=ruts(),key=(m,t)=>[...m].sort().join()+'|'+t,now=key(sel,time);
   $('rw').hidden=!RU.length;$('ruts').innerHTML=RU.map(r=>`<button id="r-${esc(r.id)}" data-r="${esc(r.id)}" aria-pressed="${key(r.m,r.time)===now}">${esc(r.name)}</button>`).join('');
-  if(sel.size>1&&!RU.some(r=>key(r.m,r.time)===now))$('moms').insertAdjacentHTML('afterbegin','<button id="save">Guardar como rutina</button>');
+  $('save').hidden=sel.size<2||RU.some(r=>key(r.m,r.time)===now);
   $('time').innerHTML=[[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hora'],[0,'Sin prisa']].map(([v,l])=>`<button id="tm-${v}" data-t="${v}" aria-pressed="${time===v}">${l}</button>`).join('');
   if(!ready)return;
   $('add').disabled=false;

@@ -17,9 +17,9 @@ const srv = http.createServer((q, r) => {
   if (shots) await p.screenshot({path: shots + '/1.png'});
   await p.click('#ex');
   // rutina
-  await p.click('[data-t="15"]'); await p.click('#save'); await p.fill('#rn', 'Recados <b>'); await p.click('#rf .main');
+  await p.click('[data-t="15"]'); await p.locator('#moms').evaluate(e => e.scrollTo(9999, 0)); if (shots) await p.screenshot({path: shots + '/r.png'}); await p.click('#save'); await p.fill('#rn', 'Recados <b>'); await p.click('#rf .main');
   assert.equal(await p.innerText('#ruts'), 'Recados <b>');
-  assert.equal(await p.locator('#save').count(), 0);
+  assert.equal(await p.isVisible('#save'), false);
   await p.click('#ruts button'); assert.equal(await p.innerText('#say'), 'Ya que…');
   await p.click('#ruts button'); assert.match(await p.innerText('#say'), /salgo de casa y voy al súper/);
   if (shots) await p.screenshot({path: shots + '/2.png'});

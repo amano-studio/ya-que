@@ -13,7 +13,7 @@
 <button id="mg" class="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.8-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.17-2.8l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <h1 id="say" aria-live="polite">Ya que…</h1>
 <div id="rw" hidden><p>Tus rutinas</p><div class="row" id="ruts"></div></div>
-<p id="qp">¿Qué vas a hacer? Marca uno o varios</p><div class="row" id="moms"></div>
+<p id="qp">¿Qué vas a hacer? Marca uno o varios</p><div class="row" id="moms"></div><button id="save" hidden>Guardar como rutina</button>
 <p>¿Cuánto tiempo tienes?</p><div class="row" id="time"></div>
 </div></section>
 <main class="list">
@@ -39,9 +39,9 @@
 <dialog id="md" aria-labelledby="mdt"><h2 id="mdt" tabindex="-1" autofocus>Ajustes</h2>
 <div id="inst"><h3>Instalar en este dispositivo</h3><button class="main" id="ib" hidden>Instalar Ya que</button><p class="hint" id="ih">En iPhone o iPad: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio». En Android: menú del navegador y «Instalar aplicación».</p></div>
 <h3>Momentos propios</h3><form id="mf"><label for="mn">Añadir uno, en primera persona</label><div class="say"><input id="mn" required maxlength="60" autocomplete="off" placeholder="veo a mi madre"><button class="main">Añadir</button></div></form><ul id="ml"></ul>
-<h3>Rutinas</h3><p class="hint" id="rh">Marca varios momentos en la pantalla principal y pulsa «Guardar como rutina».</p><ul id="rl"></ul>
+<h3>Rutinas</h3><p class="hint" id="rh">Un atajo para lo que haces siempre junto. Por ejemplo, «Sábado de recados»: salgo de casa + voy al súper. Para crear una, marca dos o más momentos en la pantalla principal y pulsa «Guardar como rutina», justo debajo. Después, un solo toque los marca todos.</p><ul id="rl"></ul>
 <h3>Copia de seguridad</h3><p class="hint">Tu lista vive solo en este dispositivo. Guarda una copia de vez en cuando o úsala para pasarla a otro.</p><div class="row"><button id="xp">Guardar copia</button><button id="im">Abrir una copia</button><input id="fi" type="file" accept=".json,application/json" hidden></div>
-<p class="hint" id="ver">Versión 1.3.0</p>
+<p class="hint" id="ver">Versión 1.3.1</p>
 <div class="row end"><button id="mc">Cerrar</button></div></dialog>
 <dialog id="sd" aria-labelledby="sdt"><h2 id="sdt">¿En qué momento te viene bien?</h2><p class="hint">Sin un momento, esta tarea solo saldrá en la lista completa.</p>
 <div id="sp"><p class="lab">Te propongo</p><div class="row" id="s1"></div></div><p class="lab" id="sl">Otros momentos</p><div class="row" id="s2"></div>
