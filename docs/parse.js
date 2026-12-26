@@ -13,7 +13,19 @@ function dayWord(s, now = new Date()) {
   return n < 0 ? null : iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
 }
 
-function parse(s, now = new Date()) {
+// Próximas fechas de unos días de la semana (0 = domingo), empezando por hoy.
+function nextDays(days, count, now = new Date()) {
+  const out = [];
+  for (let i = 0; out.length < count; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (days.includes(d.getDay())) out.push(iso(d));
+  }
+  return out;
+}
+
+// r.days: días de la semana nombrados sin fecha concreta; la app pregunta cuál.
+// keepDay deja el día dentro del texto (cuando no era un plazo).
+function parse(s, now = new Date(), keepDay = false) {
   const r = {};
   let m;
   const cut = re => { const x = s.match(re); if (x) s = s.replace(x[0], ' '); return x; };
@@ -36,9 +48,26 @@ function parse(s, now = new Date()) {
   };
   if (m = cut(/,?\s*antes del?\s+(\d{1,2})\/(\d{1,2})(?!\d)/i)) day(+m[1], m[2] - 1);
   else if (m = cut(new RegExp(',?\\s*antes del?\\s+(\\d{1,2})\\s+de\\s+(' + MONTH.join('|') + ')' + END, 'i'))) day(+m[1], MONTH.indexOf(norm(m[2])));
-  else if (m = cut(/,?\s*antes del\s+(domingo|lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado)/i)) {
-    const w = WDAY.indexOf(norm(m[1]));
-    r.due = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((w - now.getDay() + 7) % 7 || 7)));
+  else {
+    const W = '(domingo|lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado)', PRE = '(?:,\\s*|\\s+|^)(?:(?:antes del|para el|hasta el|el|este|para|hasta)\\s+)';
+    const M = '(' + MONTH.join('|') + ')';
+    if (m = cut(new RegExp('(?:' + PRE + '(?:' + W + ',?\\s+)?|(?:,\\s*|\\s+|^)' + W + ',?\\s+)(?:el\\s+)?(\\d{1,2})\\s+de\\s+' + M + END, 'i'))) day(+m[3], MONTH.indexOf(norm(m[4])));
+    else if (m = cut(new RegExp('(?:' + PRE + ')?(?<![a-záéíóúñ])' + W + ',?\\s+(?:el\\s+)?(\\d{1,2})\\/(\\d{1,2})(?!\\d)', 'i'))) day(+m[2], m[3] - 1);
+    else if ((m = s.match(new RegExp('(?:' + PRE + ')?(?<![a-záéíóúñ])' + W + '\\s+(\\d{1,2})(?!\\d|\\s*(?:min|h|:))', 'i')))) {
+      const d = nextDays([WDAY.indexOf(norm(m[1]))], 60, now).find(x => +x.slice(8) === +m[2]);
+      if (d) { cut(new RegExp(m[0].replace(/[^\wáéíóúñ ,]/g, ''), 'i')); r.due = d; }
+    }
+    const found = r.due || new RegExp('(?:de )?' + W + ' a ' + W + END, 'i').test(s) ? []
+      : [...new Set([...s.matchAll(new RegExp('(?<![a-záéíóúñ])' + W + 's?' + END, 'gi'))].map(x => WDAY.indexOf(norm(x[1]))))];
+    if (found.length) {
+      r.days = found;
+      r.due = nextDays(found, 2, now).find(x => x > iso(now));
+      const weekly = found.length === 1 && (m = s.match(new RegExp('(?:,\\s*|\\s+|^)(?:cada|todos los|los)\\s+' + W + 's?' + END, 'i')));
+      if (weekly) { r.every = 7; if (!keepDay) cut(new RegExp(m[0], 'i')); }
+      else if (found.length === 1 && !keepDay && (m = s.match(new RegExp(PRE + '(?:pr[óo]ximo\\s+)?' + W + '(?:\\s+(?:que viene|pr[óo]ximo))?(?=\\s*(?:[,.]|$)|\\s+(?:y|cuando|ya que|llev)|' + '\\s+\\S)', 'i')))
+        // «Preguntar si abren el domingo»: ahí el día forma parte de la frase.
+        && !/(^|\s)(si|que|qué|cuándo|dónde|cómo)\s/i.test(s.slice(0, m.index + 1))) s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length);
+    }
   }
 
   // No confunde «por la mañana» ni «el pan de hoy» con una fecha.
@@ -88,10 +117,11 @@ function clean(raw) {
     const v = {id, k: 'i', t: str(x.t, 200), m: ids(x.m), min: num(x.min, 10) || 10, take: str(x.take, 100), every: num(x.every), created: num(x.created, Date.now())};
     if (/^\d{4}-\d\d-\d\d$/.test(x.due)) v.due = x.due;
     if (num(x.next)) v.next = x.next;
+    if (Number.isInteger(x.wd) && x.wd >= 0 && x.wd < 7) v.wd = x.wd;
     if (num(x.doneAt)) v.doneAt = x.doneAt;
     if (Array.isArray(x.log)) v.log = x.log.filter(n => num(n)).slice(-60);
     return [v];
   });
 }
 
-if (typeof module !== 'undefined') module.exports = {parse, dayWord, norm, fit, clean, iso};
+if (typeof module !== 'undefined') module.exports = {parse, dayWord, nextDays, norm, fit, clean, iso};

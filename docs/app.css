@@ -50,3 +50,6 @@ dialog .row{margin-top:6px}.end{margin-top:22px!important;justify-content:flex-e
 .mic{display:grid;place-items:center;width:46px;padding:0;flex:none}.mic[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--bg)}
 .say{display:flex;gap:8px;margin-top:4px}#ed .say input{margin:0}
 .say .main{flex:none}#rw{margin-bottom:20px}#mdt{outline:0}
+.sunin{position:relative}.sun .gear{position:absolute;right:0;top:0;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0}.sun h1{padding-right:54px}
+@media(min-width:900px){.sunin{position:sticky}}
+#wk{border:1.5px solid var(--acc);border-radius:14px;padding:12px;margin-top:10px}#wk .lab{margin:0}

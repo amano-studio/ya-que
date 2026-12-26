@@ -4,6 +4,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const BASE=[['casa','salgo de casa'],['super','voy al súper'],['farmacia','paso por la farmacia'],['sofa','estoy en el sofá'],['cola','me toca esperar'],['cocina','voy a cocinar'],['orde','abro el ordenador']];
 const EV=[[1,'Cada día'],[7,'Cada semana'],[14,'Cada 2 semanas'],[30,'Cada mes'],[90,'Cada 3 meses'],[180,'Cada 6 meses'],[365,'Cada año']];
 $('ev').insertAdjacentHTML('beforeend',EV.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join(''));
+const DNAME=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],noon=d=>new Date(d+'T12:00'),start=d=>+new Date(d+'T00:00');
 let all=new Map,sel=new Set,time=0,bag=new Set,ready=false,undoFn=null,tt,cur=null,fsel=new Set,touched=new Set,auto=null;
 const ruts=()=>[...all.values()].filter(x=>x.k==='r');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -27,7 +28,7 @@ $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
 const li=(x,done)=>{const d=left(x),w=Math.floor((Date.now()-x.created)/DAY),b=[];
   if(!done){if(d!==null)b.push(`<span class="${d<3?'hot':''}">${d<0?'Se pasó el '+date(x.due+'T12:00'):d===0?'Hoy es el último día':d===1?'Hasta mañana':'Hasta el '+date(x.due+'T12:00')}</span>`);
   b.push(`<span>${dur(x.min)}</span>`);const n=x.m.map(mname).filter(Boolean);b.push(`<span>${n.length?esc(n.join(' / ')):'Sin momento'}</span>`);
-  if(x.every)b.push(`<span>${(EV.find(e=>e[0]===x.every)?.[1]||'Cada '+x.every+' días').toLowerCase()}</span>`);
+  if(x.every)b.push(`<span>${x.wd>=0&&x.every===7?'cada '+DNAME[x.wd]:(EV.find(e=>e[0]===x.every)?.[1]||'Cada '+x.every+' días').toLowerCase()}</span>`);
   if(w>13&&!x.every)b.push(`<span>espera desde hace ${w} días</span>`)}
   return `<li>${done?'':`<button class="ok" id="ok-${esc(x.id)}" data-ok="${esc(x.id)}" aria-label="Hecho: ${esc(x.t)}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l4 4 8-10"/></svg></button>`}<button class="tx" id="tx-${esc(x.id)}" data-ed="${esc(x.id)}"><b>${esc(x.t)}</b>${done||b.join('<span> · </span>')}</button></li>`};
 const ul=(a)=>`<ul>${a.map(x=>li(x)).join('')}</ul>`;
@@ -39,7 +40,7 @@ function draw(){
   const names=M.filter(m=>sel.has(m.id)).map(m=>m.name);
   $('say').textContent='Ya que '+(names.length?(names.length>1?names.slice(0,-1).join(', ')+' y '+names.at(-1):names[0]):'')+'…';
   if(!names.length)$('say').textContent='Ya que…';
-  $('moms').innerHTML=M.map(m=>{const n=A.filter(x=>x.m.includes(m.id)).length;return`<button id="m-${esc(m.id)}" data-m="${esc(m.id)}" aria-pressed="${sel.has(m.id)}">${esc(m.name)}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')+`<button id="mg">Ajustes</button>`;
+  $('moms').innerHTML=M.map(m=>{const n=A.filter(x=>x.m.includes(m.id)).length;return`<button id="m-${esc(m.id)}" data-m="${esc(m.id)}" aria-pressed="${sel.has(m.id)}">${esc(m.name)}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
   const RU=ruts(),key=(m,t)=>[...m].sort().join()+'|'+t,now=key(sel,time);
   $('rw').hidden=!RU.length;$('ruts').innerHTML=RU.map(r=>`<button id="r-${esc(r.id)}" data-r="${esc(r.id)}" aria-pressed="${key(r.m,r.time)===now}">${esc(r.name)}</button>`).join('');
   if(sel.size>1&&!RU.some(r=>key(r.m,r.time)===now))$('moms').insertAdjacentHTML('afterbegin','<button id="save">Guardar como rutina</button>');
@@ -70,7 +71,8 @@ function draw(){
   if(f&&document.activeElement===document.body)$(f)?.focus({preventScroll:true})}
 
 function done(x){const p={...x},v={...x,log:[...(x.log||[]),Date.now()].slice(-60)};
-  if(x.every){const d=new Date;d.setHours(0,0,0,0);d.setDate(d.getDate()+x.every);v.next=+d;delete v.due}else v.doneAt=Date.now();
+  if(x.every===7&&x.wd>=0){const t=iso(new Date),b=x.due>t?x.due:t;v.due=nextDays([x.wd],2,noon(b)).find(d=>d>b);v.next=start(v.due)}
+  else if(x.every){const d=new Date;d.setHours(0,0,0,0);d.setDate(d.getDate()+x.every);v.next=+d;delete v.due}else v.doneAt=Date.now();
   save(v);toast(x.every?'Hecho. Vuelve el '+date(v.next):'Hecho',()=>save(p))}
 function examples(){const n=Date.now(),L={id:uid(),k:'m',name:'veo a Luis',ex:true};save(L);
   [['Devolver el taladro',[L.id],5,'El taladro',0,20],['Tirar el vidrio',['casa'],5,'La bolsa del vidrio',14,3],['Comprar pilas para el mando',['super'],5,'',0,9],['Recoger el paquete',['casa'],10,'El DNI',0,1,2],['Llevar los medicamentos caducados',['farmacia'],5,'Los medicamentos caducados',180,6],['Borrar fotos repetidas del móvil',['sofa','cola'],15,'',30,4],['Limpiar el filtro de la campana',['cocina'],20,'',90,2],['Dar de baja la suscripción que no usas',['orde','sofa'],10,'',0,16]]
@@ -86,6 +88,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.ed)edit(all.get(d.ed));
   else if(d.re){const v={...all.get(d.re)};delete v.doneAt;v.log=v.log.slice(0,-1);save(v)}
   else if(d.f){fsel.has(d.f)?fsel.delete(d.f):fsel.add(d.f);touched.add('m');fm()}
+  else if(d.w){pick(d.w)}
+  else if(d.s){fsel=new Set([d.s]);$('sd').close();store()}
   else if(d.x){const p=all.get(d.x);if(p.k==='m')ruts().filter(r=>r.m.includes(p.id)).forEach(r=>{const m=r.m.filter(i=>i!==p.id);write(r.id,m.length?{...r,m}:null)});write(d.x,null);ml()}
   else if(b.id==='ex')examples();
   else if(b.id==='nx'){const used=items().filter(x=>!x.ex).flatMap(x=>x.m);[...all.values()].filter(x=>x.ex&&!used.includes(x.id)).forEach(x=>write(x.id,null))}
@@ -115,24 +119,49 @@ const HINT=$('th').textContent,NHINT='Una situación tuya que se repita: «veo a
 function toDate(){const d=dayWord($('nm').value);if(!d)return;$('nm').value='';$('du').value=d;touched.add('du');$('nh').textContent='Eso es una fecha: la he puesto abajo, en «¿Hasta qué día puedes hacerlo?».'}
 const fm=()=>{const f=document.activeElement?.id;$('fm').innerHTML=moms().map(m=>`<button type="button" id="f-${esc(m.id)}" data-f="${esc(m.id)}" aria-pressed="${fsel.has(m.id)}">${esc(m.name)}</button>`).join('');if(f?.startsWith('f-'))$(f)?.focus()};
 const setEv=v=>{if(![...$('ev').options].some(o=>+o.value===v))$('ev').add(new Option('Cada '+v+' días',v));$('ev').value=v};
-function edit(x){cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
+// «el lunes»: pregunta qué lunes. wk = días nombrados en la frase.
+let wk=null;
+function week(){const v=$('du').value;$('wk').hidden=!wk;if(!wk)return;
+  const many=wk.days.length>1,L=nextDays(wk.days,many?4:3),lab=d=>(d===iso(new Date)?'hoy, ':many?DNAME[noon(d).getDay()].slice(0,3)+' ':'')+date(noon(d));
+  $('wq').textContent=wk.every?'¿Desde qué '+DNAME[wk.days[0]]+'?':many?'¿Qué día?':'¿Qué '+DNAME[wk.days[0]]+'?';
+  const b=(k,t,on)=>`<button type="button" id="w-${k}" data-w="${k}" aria-pressed="${on}">${t}</button>`,other=v&&!L.includes(v);
+  $('wr').innerHTML=L.map(d=>b(d,lab(d),d===v)).join('')+b('o',other?'Otra: '+date(noon(v)):'Otra fecha',!!other)+(wk.every?'':b('n','Sin fecha',!v))}
+function pick(k){touched.add('du');if(k==='o'){$('du').focus();try{$('du').showPicker()}catch{}return}
+  $('du').value=k==='n'?'':k;week();$('w-'+k).focus()}
+function days(p){const k=p.days?p.days+'|'+(p.every===7):'';if(k===(wk?.k||''))return;wk=p.days?{k,days:p.days,every:p.every===7}:null;touched.delete('du')}
+$('du').addEventListener('input',week);
+
+// Momento propuesto según la tarea, cuando se guarda sin ninguno.
+const HINTS=[[/receta|medic|pastilla|jarabe|farmacia/,['farmacia']],[/formulario|imprimir|correo|email|renovar|descargar|inscri|ordenador|web/,['orde','sofa']],[/llam|cita|pregunt|escrib|contest|mensaje|reserv|busc|mirar/,['sofa','cola']],[/cocin|horno|nevera|receta de|descongel/,['cocina']],[/compr|leche|pan |fruta/,['super','casa']],[/recog|devolv|llev|tir|ir a|entreg|correos/,['casa']]];
+function suggest(t){const n=norm(t)+' ',ids=[...new Set(HINTS.filter(([r])=>r.test(n)).flatMap(h=>h[1]))].slice(0,3),b=m=>`<button data-s="${esc(m.id)}">${esc(m.name)}</button>`,M=moms();
+  $('sp').hidden=!ids.length;$('sl').textContent=ids.length?'Otros momentos':'Elige uno';
+  $('s1').innerHTML=ids.map(i=>b(M.find(m=>m.id===i))).join('');$('s2').innerHTML=M.filter(m=>!ids.includes(m.id)).map(b).join('');$('sd').showModal()}
+$('sb').onclick=()=>$('sd').close();$('sn').onclick=()=>{$('sd').close();store()};
+
+function edit(x){wk=null;week();cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
   $('edt').textContent=x?'Editar':'Apuntar algo';$('th').hidden=!!x;$('th').textContent=HINT;$('nh').textContent=NHINT;$('del').hidden=!x;
   $('t').value=x?.t||'';$('nm').value='';$('tk').value=x?.take||'';$('mi').value=x?.min||10;setEv(x?.every||0);$('du').value=x?.due||'';
   fm();$('ed').showModal();$('t').focus()}
-$('t').oninput=()=>{if(cur)return;const p=parse($('t').value);
-  if(!touched.has('mi'))$('mi').value=p.min||10;if(!touched.has('ev'))setEv(p.every||0);if(!touched.has('du'))$('du').value=p.due||'';if(!touched.has('tk'))$('tk').value=p.take||'';
+$('t').oninput=()=>{const p=parse($('t').value);
+  if(cur){if(!$('du').value||wk){days(p);week()}return}
+  days(p);
+  if(!touched.has('mi'))$('mi').value=p.min||10;if(!touched.has('ev'))setEv(p.every||0);if(!touched.has('du'))$('du').value=p.due||'';if(!touched.has('tk'))$('tk').value=p.take||'';week();
   if(!touched.has('m')&&!touched.has('nm')){const h=p.mom&&(moms().find(m=>norm(m.name)===norm(p.mom))||BASE.slice(1,4).map(([id,name])=>({id,name})).find(m=>norm(p.mom).split(' ').at(-1)===m.id));
     if(p.mom||auto)fsel=new Set(p.mom?(h?[h.id]:[]):sel);auto=p.mom||null;$('nm').value=p.mom&&!h?p.mom:'';fm()}};
 $('nm').addEventListener('change',toDate);$('nm').addEventListener('input',()=>$('nh').textContent=NHINT);
 for(const i of['mi','ev','du','tk','nm'])$(i).addEventListener('input',()=>touched.add(i));
 $('no').onclick=()=>$('ed').close();
 $('del').onclick=()=>{const p=all.get(cur);$('ed').close();if(p){write(p.id,null);toast('Borrado',()=>save(p))}};
-$('f').onsubmit=e=>{e.preventDefault();toDate();const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw).t||raw;if(!t)return;
-  const n=mom($('nm').value);if(n)fsel.add(n);
+$('f').onsubmit=e=>{e.preventDefault();toDate();if(!$('t').value.trim())return;
+  const n=mom($('nm').value);if(n){fsel.add(n);$('nm').value=''}
+  if(fsel.size)store();else suggest($('t').value)};
+function store(){const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw,undefined,!$('du').value).t||raw;
   const v={...(o||{id:uid(),k:'i',created:Date.now()}),t,m:[...fsel],min:Math.max(1,Math.round(+$('mi').value)||10),take:$('tk').value.trim(),every:+$('ev').value};
   if($('du').value)v.due=$('du').value;else delete v.due;if(!v.every)delete v.next;delete v.ex;
+  // Cada semana con fecha: se repite ese mismo día. Si empieza más tarde, espera hasta entonces.
+  if(v.every===7&&v.due){v.wd=noon(v.due).getDay();if(v.due!==o?.due||o?.every!==7){if(left(v)>6)v.next=start(v.due);else delete v.next}}else delete v.wd;
   $('ed').close();save(v);
-  if(!o)toast(v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')};
+  if(!o)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')};
 
 
 // Voz: solo donde el navegador la ofrece.

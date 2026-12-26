@@ -35,6 +35,29 @@ const srv = http.createServer((q, r) => {
   if (shots) { await p.screenshot({path: shots + '/5.png'}); await p.locator('#ed').evaluate(d => d.scrollTo(0, 9999)); await p.screenshot({path: shots + '/6.png'}); }
   await p.click('#f .main');
   assert.match(await p.innerText('#moms'), /recojo a mi hijo del cole/); assert.doesNotMatch(await p.innerText('#moms'), /hoy/i);
+  // día de la semana: botones con las próximas fechas
+  const day = async t => { await p.click('#add'); await p.fill('#t', t); };
+  while (await p.locator('#moms [aria-pressed=true]').count()) await p.locator('#moms [aria-pressed=true]').first().click();
+  await day('Llamar al banco el lunes');
+  assert.equal(await p.innerText('#wq'), '¿Qué lunes?'); assert.equal(await p.locator('#wr button').count(), 5);
+  if (shots) await p.screenshot({path: shots + '/7.png'});
+  await p.click('#wr button:nth-child(3)'); const due = await p.inputValue('#du');
+  await p.fill('#t', 'Llamar al banco el lunes y preguntar'); assert.equal(await p.inputValue('#du'), due); assert.equal(await p.locator('#wr button:nth-child(3)').getAttribute('aria-pressed'), 'true');
+  await p.click('#f .main');
+  // sin momento: propone
+  assert.deepEqual(await p.locator('#s1 button').allInnerTexts(), ['estoy en el sofá', 'me toca esperar']);
+  if (shots) await p.screenshot({path: shots + '/8.png'});
+  await p.click('#s1 button'); assert.equal(await p.locator('dialog[open]').count(), 0);
+  const saved = t => p.evaluate(t => JSON.parse(localStorage.yaque).find(x => x.t === t), t);
+  let x = await saved('Llamar al banco y preguntar'); assert.equal(x.due, due); assert.deepEqual(x.m, ['sofa']);
+  await day('Cenar fuera el jueves'); await p.click('#w-n'); await p.click('#f .main'); await p.click('#sn');
+  x = await saved('Cenar fuera el jueves'); assert.equal(x.due, undefined);
+  await day('Regar cada lunes'); await p.click('#f .main'); await p.click('#sn');
+  x = await saved('Regar'); assert.equal(x.wd, 1); const first = x.due;
+  if (!x.next) { await p.click('#ok-' + x.id); x = await saved('Regar');
+    assert.equal(Math.round((new Date(x.due + 'T12:00') - new Date(first + 'T12:00')) / 864e5), 7); }
+  assert.equal(new Date(x.next).getDay(), 1);
+  await p.evaluate(() => scrollTo(0, 0)); if (shots) await p.screenshot({path: shots + '/9.png'});
   // copia y restauración
   await p.click('#mg'); if (shots) await p.screenshot({path: shots + '/4.png'});
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#xp')]); const file = await d.path();

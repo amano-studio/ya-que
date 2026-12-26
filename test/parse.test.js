@@ -5,7 +5,7 @@ const T = [
   ['devolver el taladro cuando vea a Luis, 5 min, llevar el taladro', {min: 5, take: 'el taladro', mom: 'veo a Luis', t: 'Devolver el taladro'}],
   ['devolver el taladro cuando vea a Luis cinco minutos llevar el taladro', {min: 5, take: 'el taladro', mom: 'veo a Luis', t: 'Devolver el taladro'}],
   ['cambiar el filtro cada tres meses cuando vaya a cocinar media hora', {every: 90, min: 30, mom: 'voy a cocinar', t: 'Cambiar el filtro'}],
-  ['Llevar el coche al taller antes del viernes, una hora', {min: 60, due: '2027-01-01', t: 'Llevar el coche al taller'}],
+  ['Llevar el coche al taller antes del viernes, una hora', {min: 60, days: [5], due: '2027-01-01', t: 'Llevar el coche al taller'}],
   ['pagar el recibo antes del 5 de enero', {due: '2027-01-05', t: 'Pagar el recibo'}],
   ['pagar antes del 30/12', {due: '2026-12-30', t: 'Pagar'}],
   ['cuando vaya al súper comprar', {mom: 'voy al súper comprar', t: ''}],
@@ -19,10 +19,26 @@ const T = [
   ['correr por la mañana', {t: 'Correr por la mañana'}],
   ['leer el periódico de hoy', {t: 'Leer el periódico de hoy'}],
   ['preparar la ropa de mañana', {t: 'Preparar la ropa de mañana'}],
+  ['Llamar al banco el lunes y averiguar cómo puedo amortizar el préstamo del coche', {days: [1], due: '2026-12-28', t: 'Llamar al banco y averiguar cómo puedo amortizar el préstamo del coche'}],
+  ['el próximo martes ir al dentista', {days: [2], due: '2026-12-29', t: 'Ir al dentista'}],
+  ['el miércoles que viene, cortar el césped cuando salga de casa', {days: [3], due: '2026-12-30', mom: 'salgo de casa', t: 'Cortar el césped'}],
+  ['pagar el sábado', {days: [6], due: '2027-01-02', t: 'Pagar'}],
+  ['sacar la basura cada lunes, 5 min', {min: 5, days: [1], every: 7, due: '2026-12-28', t: 'Sacar la basura'}],
+  ['regar todos los domingos', {days: [0], every: 7, due: '2026-12-27', t: 'Regar'}],
+  ['llamar el lunes 11 de enero', {due: '2027-01-11', t: 'Llamar'}],
+  ['llamar el lunes 11', {due: '2027-01-11', t: 'Llamar'}],
+  ['llamar el lunes 11/1', {due: '2027-01-11', t: 'Llamar'}],
+  ['pagar el 5 de enero', {due: '2027-01-05', t: 'Pagar'}],
+  ['llamar el lunes 10 min', {min: 10, days: [1], due: '2026-12-28', t: 'Llamar'}],
+  ['preguntar si abren el domingo', {days: [0], due: '2026-12-27', t: 'Preguntar si abren el domingo'}],
+  ['preparar la reunión del lunes', {days: [1], due: '2026-12-28', t: 'Preparar la reunión del lunes'}],
+  ['quedar lunes o martes', {days: [1, 2], due: '2026-12-28', t: 'Quedar lunes o martes'}],
+  ['ver el horario de lunes a viernes', {t: 'Ver el horario de lunes a viernes'}],
   ['una hora y media ordenar fotos', {min: 90, t: 'Ordenar fotos'}],
 ];
 for (const [s, r] of T) test(s, () => eq(parse(s, now), r));
 test('fecha suelta', () => eq(['Hoy', 'mañana', 'hoy salgo'].map(s => dayWord(s, now)), ['2026-12-26', '2026-12-27', null]));
+test('el día se queda en el texto si no hay fecha', () => eq(parse('Cenar el lunes', now, true).t, 'Cenar el lunes'));
 test('reparto por tiempo', () => eq(fit([{min: 10}, {min: 10}, {min: 5}], 15), [[{min: 10}, {min: 5}], [{min: 10}]]));
 test('copias: rechaza ajenas y limpia valores', () => {
   eq(clean({data: []}), null);
