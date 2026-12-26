@@ -1,1 +1,1 @@
-{"name":"ya-que","version":"1.4.1","private":true,"scripts":{"start":"python3 -m http.server 8080 -d docs","test":"node --test test/parse.test.js","e2e":"node test/e2e.js","e2e-update":"node test/update.js","version-app":"node tools/version.js"}}
+{"name":"ya-que","version":"1.5.0","private":true,"scripts":{"start":"python3 -m http.server 8080 -d docs","test":"node --test test/parse.test.js","e2e":"node test/e2e.js","e2e-update":"node test/update.js","version-app":"node tools/version.js"}}
