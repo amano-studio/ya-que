@@ -1,3 +1,4 @@
+const assert = require('node:assert');
 const test = require('node:test'), eq = require('node:assert').deepStrictEqual;
 const {parse, dayWord, fit, clean} = require('../docs/parse.js');
 const now = new Date(2026, 11, 26); // sábado
@@ -39,6 +40,20 @@ const T = [
 for (const [s, r] of T) test(s, () => eq(parse(s, now), r));
 test('fecha suelta', () => eq(['Hoy', 'mañana', 'hoy salgo'].map(s => dayWord(s, now)), ['2026-12-26', '2026-12-27', null]));
 test('el día se queda en el texto si no hay fecha', () => eq(parse('Cenar el lunes', now, true).t, 'Cenar el lunes'));
+test('calendario', () => {
+  const {calendar} = require('../docs/parse.js'), n = new Date(2026, 11, 26, 18, 20);
+  const c = calendar({id: 'a', t: 'Pan, leche; y más', due: '2026-12-28', min: 5, every: 7, take: 'Bolsa'}, n), q = new URL(c.url).searchParams;
+  eq(q.get('dates'), '20261228T090000/20261228T091500'); eq(q.get('text'), 'Pan, leche; y más'); eq(q.get('recur'), 'RRULE:FREQ=WEEKLY'); eq(q.get('details'), 'Llevar: Bolsa');
+  assert.match(c.ics, /SUMMARY:Pan\\, leche\\; y más\r\n/); assert.match(c.ics, /END:VCALENDAR\r\n$/); assert.doesNotMatch(c.ics, /\r\n\r\n/);
+  eq(new URL(calendar({id: 'a', t: 'x', due: '2026-12-26', min: 30}, n).url).searchParams.get('dates'), '20261226T190000/20261226T193000');
+  eq(new URL(calendar({id: 'a', t: 'x', due: '2026-12-26', min: 30}, new Date(2026, 11, 26, 23, 30)).url).searchParams.get('dates'), '20261227T000000/20261227T003000');
+});
+test('recordar la copia', () => {
+  const {backupDue} = require('../docs/parse.js'), D = 864e5, n = 1e12, L = a => [1, 2, 3].map(() => ({created: n - a * D}));
+  eq(backupDue(L(1), {}, n), false); eq(backupDue(L(3), {}, n), true); eq(backupDue(L(3).slice(1), {}, n), false);
+  eq(backupDue(L(3), {later: n + 1}, n), false); eq(backupDue(L(3), {at: n - 15 * D}, n), true);
+  eq(backupDue(L(20), {at: n - 15 * D}, n), false); eq(backupDue(L(3), {at: n - 5 * D}, n), false);
+});
 test('reparto por tiempo', () => eq(fit([{min: 10}, {min: 10}, {min: 5}], 15), [[{min: 10}, {min: 5}], [{min: 10}]]));
 test('copias: rechaza ajenas y limpia valores', () => {
   eq(clean({data: []}), null);

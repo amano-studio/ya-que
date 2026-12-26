@@ -58,8 +58,22 @@ const srv = http.createServer((q, r) => {
     assert.equal(Math.round((new Date(x.due + 'T12:00') - new Date(first + 'T12:00')) / 864e5), 7); }
   assert.equal(new Date(x.next).getDay(), 1);
   await p.evaluate(() => scrollTo(0, 0)); if (shots) await p.screenshot({path: shots + '/9.png'});
+  // calendario: aviso tras apuntar, ficha, Android y resto
+  await day('Pagar el recibo mañana'); assert.equal(await p.isVisible('#cal'), false); await p.click('#f .main'); await p.click('#sn');
+  assert.equal(await p.innerText('#undo'), 'Añadir al calendario'); if (shots) await p.screenshot({path: shots + '/k1.png'});
+  let [ics] = await Promise.all([p.waitForEvent('download'), p.click('#undo')]); assert.match(fs.readFileSync(await ics.path(), 'utf8'), /SUMMARY:Pagar el recibo/);
+  x = await saved('Pagar el recibo'); await p.click('#tx-' + x.id); await p.locator('#cal').scrollIntoViewIfNeeded(); if (shots) await p.screenshot({path: shots + '/k2.png'});
+  await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', {value: 'Android', configurable: true}); window.open = u => { window.opened = u; }; });
+  await p.click('#cal'); assert.match(await p.evaluate(() => window.opened), /^https:\/\/calendar\.google\.com\/.*Pagar/);
+  await p.fill('#du', ''); assert.equal(await p.isVisible('#cal'), false); await p.click('#no');
+  // recordatorio de copia
+  assert.equal(await p.locator('.tip').count(), 0);
+  await p.evaluate(() => { const a = JSON.parse(localStorage.yaque); a.forEach(x => { if (x.k === 'i') { x.created -= 3 * 864e5; delete x.ex; } }); localStorage.yaque = JSON.stringify(a); }); await p.reload();
+  await p.click('#cn'); assert.equal(await p.locator('.tip').count(), 0);
+  await p.evaluate(() => localStorage.removeItem('yaque-copia')); await p.reload(); if (shots) await p.screenshot({path: shots + '/k3.png', fullPage: true});
+  await Promise.all([p.waitForEvent('download'), p.click('#cy')]); assert.equal(await p.locator('.tip').count(), 0);
   // copia y restauración
-  await p.click('#mg'); if (shots) await p.screenshot({path: shots + '/4.png'});
+  await p.click('#mg'); await p.waitForFunction(() => /Última copia/.test(document.getElementById('cs').textContent)); if (shots) await p.screenshot({path: shots + '/4.png'});
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#xp')]); const file = await d.path();
   await p.click('#mc'); await p.evaluate(() => localStorage.clear()); await p.reload();
   assert.match(await p.innerText('#ttl'), /Aún no hay nada/);

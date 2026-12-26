@@ -53,3 +53,4 @@ dialog .row{margin-top:6px}.end{margin-top:22px!important;justify-content:flex-e
 .sunin{position:relative}.sun .gear{position:absolute;right:0;top:0;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0}.sun h1{padding-right:54px}
 @media(min-width:900px){.sunin{position:sticky}}
 #wk{border:1.5px solid var(--acc);border-radius:14px;padding:12px;margin-top:10px}#wk .lab{margin:0}
+.tip{border:1.5px solid var(--acc);border-radius:16px;padding:14px 16px;margin:16px 0}.tip p{font-size:14px;color:var(--soft)}.tip .row{margin-top:10px}#cw{margin-top:10px}

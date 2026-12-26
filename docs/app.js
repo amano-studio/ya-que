@@ -22,7 +22,7 @@ const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');all=new 
 function commit(){try{localStorage.setItem(KEY,JSON.stringify([...all.values()]))}catch{toast('No se ha podido guardar. Puede que no quede espacio en el dispositivo.')}}
 function write(id,v){if(v)all.set(id,v);else all.delete(id);commit();draw()}
 const save=v=>write(v.id,v);
-function toast(m,fn){$('tmsg').textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
+function toast(m,fn,act='Deshacer'){$('tmsg').textContent=m;$('undo').textContent=act;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
 $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
 
 const li=(x,done)=>{const d=left(x),w=Math.floor((Date.now()-x.created)/DAY),b=[];
@@ -48,8 +48,9 @@ function draw(){
   if(!ready)return;
   $('add').disabled=false;
   const q=norm($('q').value);$('q').hidden=sel.size>0||A.length<8&&!q;
-  let h='',S=sel.size?A.filter(x=>x.m.some(i=>sel.has(i))):q?A.filter(x=>norm(x.t+' '+(x.take||'')+' '+x.m.map(mname).join(' ')).includes(q)):A;
+  let S=sel.size?A.filter(x=>x.m.some(i=>sel.has(i))):q?A.filter(x=>norm(x.t+' '+(x.take||'')+' '+x.m.map(mname).join(' ')).includes(q)):A;
   const [y,n]=fit(S,time);
+  let h=!sel.size&&!q&&!time&&backupDue(items(),copy())?`<div class="tip"><b>${copy().at?'Hace más de dos semanas de tu última copia':'Aún no tienes ninguna copia de tu lista'}</b><p>Tu lista está solo en este dispositivo. Con una copia podrás recuperarla.</p><div class="row"><button id="cy">Guardar copia</button><button id="cn">Ahora no</button></div></div>`:'';
   if(!items().length){$('ttl').textContent='Aún no hay nada esperando';$('sub').textContent='';
     h=`<div class="empty"><p>Apunta esas cosas pequeñas que no tienen hora: devolver algo, comprar pilas, hacer una llamada. Di en qué momento encajan y olvídate. Cuando llegue ese momento, márcalo y aquí saldrá todo lo que puedes aprovechar.</p><button id="ex">Probar con ejemplos</button></div>`}
   else{
@@ -93,7 +94,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.x){const p=all.get(d.x);if(p.k==='m')ruts().filter(r=>r.m.includes(p.id)).forEach(r=>{const m=r.m.filter(i=>i!==p.id);write(r.id,m.length?{...r,m}:null)});write(d.x,null);ml()}
   else if(b.id==='ex')examples();
   else if(b.id==='nx'){const used=items().filter(x=>!x.ex).flatMap(x=>x.m);[...all.values()].filter(x=>x.ex&&!used.includes(x.id)).forEach(x=>write(x.id,null))}
-  else if(b.id==='mg'){ml();$('md').showModal()}
+  else if(b.id==='mg'){ml();cstate();$('md').showModal()}
+  else if(b.id==='cy')backup();
+  else if(b.id==='cn'){copy({later:Date.now()+7*DAY});draw()}
   else if(b.id==='add')edit(null)});
 document.addEventListener('change',e=>{const t=e.target.dataset.b;if(t)e.target.checked?bag.add(t):bag.delete(t)});
 $('q').oninput=draw;
@@ -107,7 +110,16 @@ $('rc').onclick=()=>$('rd').close();
 $('rf').onsubmit=e=>{e.preventDefault();const name=$('rn').value.trim();if(!name)return;$('rd').close();save({id:uid(),k:'r',name,m:[...sel],time});toast('Rutina guardada')};
 
 // Copia de seguridad
-$('xp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'yaque',version:1,data:[...all.values()]},null,1)],{type:'application/json'}));a.download='ya-que-'+iso(new Date)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+function copy(v){let c={};try{c=JSON.parse(localStorage.getItem(KEY+'-copia'))||{};if(v)localStorage.setItem(KEY+'-copia',JSON.stringify({...c,...v}))}catch{}return c}
+function file(text,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+function backup(){file(JSON.stringify({app:'yaque',version:1,data:[...all.values()]},null,1),'application/json','ya-que-'+iso(new Date)+'.json');copy({at:Date.now(),later:0});draw();cstate();toast('Copia guardada en tus descargas')}
+async function cstate(){const at=copy().at;let p=false;try{p=await navigator.storage.persisted()}catch{}
+  $('cs').textContent=(at?'Última copia: '+date(at)+'. ':'Aún no has guardado ninguna copia. ')+(p?'Tu lista está protegida: el navegador no la borrará para liberar espacio.':'El navegador no garantiza conservar tu lista si falta espacio: guarda copias a menudo.')}
+$('xp').onclick=backup;
+
+// Calendario: en Android se abre Google Calendar; en el resto, un archivo que abre el calendario del dispositivo.
+function toCal(x){const c=calendar(x);if(/Android/.test(navigator.userAgent))open(c.url,'_blank','noopener');else file(c.ics,'text/calendar','ya-que.ics')}
+$('cal').onclick=()=>toCal({id:cur,t:$('t').value.trim()||all.get(cur).t,due:$('du').value,min:+$('mi').value||10,every:+$('ev').value,take:$('tk').value.trim()});
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;let v=null;try{v=clean(JSON.parse(await f.text()))}catch{}
   $('md').close();if(!v)return toast('Ese archivo no es una copia de Ya que');
@@ -121,7 +133,7 @@ const fm=()=>{const f=document.activeElement?.id;$('fm').innerHTML=moms().map(m=
 const setEv=v=>{if(![...$('ev').options].some(o=>+o.value===v))$('ev').add(new Option('Cada '+v+' días',v));$('ev').value=v};
 // «el lunes»: pregunta qué lunes. wk = días nombrados en la frase.
 let wk=null;
-function week(){const v=$('du').value;$('wk').hidden=!wk;if(!wk)return;
+function week(){const v=$('du').value;$('cw').hidden=!cur||!v;$('wk').hidden=!wk;if(!wk)return;
   const many=wk.days.length>1,L=nextDays(wk.days,many?4:3),lab=d=>(d===iso(new Date)?'hoy, ':many?DNAME[noon(d).getDay()].slice(0,3)+' ':'')+date(noon(d));
   $('wq').textContent=wk.every?'¿Desde qué '+DNAME[wk.days[0]]+'?':many?'¿Qué día?':'¿Qué '+DNAME[wk.days[0]]+'?';
   const b=(k,t,on)=>`<button type="button" id="w-${k}" data-w="${k}" aria-pressed="${on}">${t}</button>`,other=v&&!L.includes(v);
@@ -141,7 +153,7 @@ $('sb').onclick=()=>$('sd').close();$('sn').onclick=()=>{$('sd').close();store()
 function edit(x){wk=null;week();cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
   $('edt').textContent=x?'Editar':'Apuntar algo';$('th').hidden=!!x;$('th').textContent=HINT;$('nh').textContent=NHINT;$('del').hidden=!x;
   $('t').value=x?.t||'';$('nm').value='';$('tk').value=x?.take||'';$('mi').value=x?.min||10;setEv(x?.every||0);$('du').value=x?.due||'';
-  fm();$('ed').showModal();$('t').focus()}
+  week();fm();$('ed').showModal();$('t').focus()}
 $('t').oninput=()=>{const p=parse($('t').value);
   if(cur){if(!$('du').value||wk){days(p);week()}return}
   days(p);
@@ -161,7 +173,8 @@ function store(){const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw,
   // Cada semana con fecha: se repite ese mismo día. Si empieza más tarde, espera hasta entonces.
   if(v.every===7&&v.due){v.wd=noon(v.due).getDay();if(v.due!==o?.due||o?.every!==7){if(left(v)>6)v.next=start(v.due);else delete v.next}}else delete v.wd;
   $('ed').close();save(v);
-  if(!o)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')};
+  if(!o&&v.due)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):'Apuntado',()=>toCal(v),'Añadir al calendario');
+  else if(!o)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')};
 
 
 // Voz: solo donde el navegador la ofrece.

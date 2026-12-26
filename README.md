@@ -4,7 +4,7 @@ Recados organizados por momentos en lugar de por fechas. App web instalable, sin
 
 - `docs/`: la app. GitHub Pages publica esta carpeta desde la rama `main`.
 - `docs/parse.js`: entiende las frases («cuando vea a Luis, el lunes, 5 min»).
-- `docs/app.js`: pantalla, guardado en el dispositivo, rutinas, voz y copias.
+- `docs/app.js`: pantalla, guardado en el dispositivo, rutinas, voz, calendario y copias.
 - `docs/sw.js`: funcionamiento sin conexión.
 
 ```

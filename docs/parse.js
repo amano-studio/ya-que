@@ -25,6 +25,29 @@ function nextDays(days, count, now = new Date()) {
 
 // r.days: días de la semana nombrados sin fecha concreta; la app pregunta cuál.
 // keepDay deja el día dentro del texto (cuando no era un plazo).
+// Aviso de calendario: a las 9:00 del día límite, o a la hora siguiente si ya ha pasado.
+function calendar(x, now = new Date()) {
+  let a = new Date(x.due + 'T09:00');
+  if (a <= now) a = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
+  const p = n => String(n).padStart(2, '0'), f = d => iso(d).replace(/-/g, '') + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00';
+  const b = new Date(+a + Math.max(x.min || 0, 15) * 6e4), rule = x.every === 7 ? 'RRULE:FREQ=WEEKLY' : '', note = x.take ? 'Llevar: ' + x.take : '';
+  const q = new URLSearchParams({action: 'TEMPLATE', text: x.t, dates: f(a) + '/' + f(b)});
+  if (note) q.set('details', note);
+  if (rule) q.set('recur', rule);
+  const e = s => s.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ya que//ES', 'BEGIN:VEVENT', 'UID:' + x.id + '@ya-que', 'DTSTAMP:' + now.toISOString().replace(/[-:]|\.\d+/g, ''),
+    'DTSTART:' + f(a), 'DTEND:' + f(b), 'SUMMARY:' + e(x.t), note && 'DESCRIPTION:' + e(note), rule,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(x.t), 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].filter((l, i, L) => l || i === L.length - 1).join('\r\n');
+  return {url: 'https://calendar.google.com/calendar/render?' + q, ics};
+}
+
+// ¿Toca recordar la copia? c: {at: última copia, later: «ahora no» hasta}.
+function backupDue(items, c, now = Date.now()) {
+  const mine = items.filter(x => !x.ex && !x.doneAt);
+  if (mine.length < 3 || c.later > now) return false;
+  return c.at ? now - c.at > 14 * 864e5 && mine.some(x => x.created > c.at) : mine.some(x => now - x.created > 2 * 864e5);
+}
+
 function parse(s, now = new Date(), keepDay = false) {
   const r = {};
   let m;
@@ -124,4 +147,4 @@ function clean(raw) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = {parse, dayWord, nextDays, norm, fit, clean, iso};
+if (typeof module !== 'undefined') module.exports = {parse, calendar, backupDue, dayWord, nextDays, norm, fit, clean, iso};
