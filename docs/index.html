@@ -44,11 +44,10 @@
 <h3>Copia de seguridad</h3><p class="hint">Tu lista vive solo en este dispositivo. Guarda una copia de vez en cuando o úsala para pasarla a otro.</p><div class="row"><button id="xp">Guardar copia</button><button id="im">Abrir una copia</button><input id="fi" type="file" accept=".json,application/json" hidden></div><p class="hint" id="cs"></p>
 <p class="hint" id="ver">Versión 1.4.1</p>
 <div class="row end"><button id="mc">Cerrar</button></div></dialog>
-<dialog id="sd" aria-labelledby="sdt"><h2 id="sdt">¿En qué momento te viene bien?</h2><p class="hint">Sin un momento, esta tarea solo saldrá en la lista completa.</p>
-<div id="sp"><p class="lab">Te propongo</p><div class="row" id="s1"></div></div><p class="lab" id="sl">Otros momentos</p><div class="row" id="s2"></div>
-<div class="row end"><button id="sb">Volver</button><button id="sn">Guardar sin momento</button></div></dialog>
-<dialog id="cd" aria-labelledby="cdt"><h2 id="cdt" tabindex="-1" autofocus>Guardado. ¿Quieres que te avise el calendario?</h2><p class="hint" id="ct"></p>
-<div class="row end"><button id="cx">No, gracias</button><button class="main" id="ca">Añadir al calendario</button></div></dialog>
+<dialog id="qd" aria-labelledby="qt"><h2 id="qt" tabindex="-1" autofocus>Guardado</h2><p class="hint" id="qi"></p>
+<div id="qm"><p class="lab">¿En qué momento te viene bien?</p><div class="row" id="s1"></div></div>
+<div id="qc"><p class="lab">¿Quieres que te avise el calendario?</p><p class="hint">Se abre con la tarea ya escrita; allí tienes que guardarla.</p></div>
+<div class="row end"><button id="qn">Listo</button><button class="main" id="qa">Añadir al calendario</button></div></dialog>
 <dialog id="rd" aria-labelledby="rdt"><h2 id="rdt">Guardar como rutina</h2><form id="rf"><p class="hint" id="rs"></p><label>Nombre<input id="rn" required maxlength="40" autocomplete="off" placeholder="Sábado de recados"></label><div class="row end"><button type="button" id="rc">Cancelar</button><button class="main">Guardar</button></div></form></dialog>
 <script src="parse.js"></script>
 <script src="app.js"></script>

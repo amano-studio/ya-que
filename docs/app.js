@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.re){const v={...all.get(d.re)};delete v.doneAt;v.log=v.log.slice(0,-1);save(v)}
   else if(d.f){fsel.has(d.f)?fsel.delete(d.f):fsel.add(d.f);touched.add('m');fm()}
   else if(d.w){pick(d.w)}
-  else if(d.s){fsel=new Set([d.s]);$('sd').close();store()}
+  else if(d.s)choose(d.s)
   else if(d.x){const p=all.get(d.x);if(p.k==='m')ruts().filter(r=>r.m.includes(p.id)).forEach(r=>{const m=r.m.filter(i=>i!==p.id);write(r.id,m.length?{...r,m}:null)});write(d.x,null);ml()}
   else if(b.id==='ex')examples();
   else if(b.id==='nx'){const used=items().filter(x=>!x.ex).flatMap(x=>x.m);[...all.values()].filter(x=>x.ex&&!used.includes(x.id)).forEach(x=>write(x.id,null))}
@@ -120,13 +120,20 @@ $('xp').onclick=backup;
 
 // Calendario: en Android se abre Google Calendar; en el resto, un archivo que abre el calendario del dispositivo.
 function toCal(x){const c=calendar(x);if(/Android/.test(navigator.userAgent))open(c.url,'_blank','noopener');else file(c.ics,'text/calendar','ya-que.ics')}
-// Al apuntar algo con fecha se pregunta; tras tres «No, gracias» seguidos, solo queda el aviso breve.
-let calX=null;
-function offer(v){const soon=v.next>Date.now()?'Saldrá en tu lista el '+date(v.next):'';
-  if(copy().no>2)return toast(soon?'Apuntado. '+soon:'Apuntado',()=>{copy({no:0});toCal(v)},'Añadir al calendario');
-  calX=v;$('ct').textContent=`«${v.t}», ${date(noon(v.due))}. Se abre tu calendario con la tarea ya escrita; allí tienes que guardarla.${soon?' '+soon+'.':''}`;$('cd').showModal()}
-$('ca').onclick=()=>{$('cd').close();copy({no:0});toCal(calX)};
-$('cx').onclick=()=>{$('cd').close();const no=(copy().no||0)+1;copy({no});if(no===3)toast('Ya no te lo preguntaré. Tendrás el botón al abrir cada tarea')};
+// Una sola pregunta al apuntar: momento, si falta, y calendario, si hay fecha. La tarea ya está guardada.
+// Tras tres «Listo» seguidos sin usar el calendario, este deja de preguntarse y queda el aviso breve.
+let qid=null;
+function offer(v){const soon=v.next>Date.now()?'Saldrá en tu lista el '+date(v.next)+'.':'',cal=!!v.due&&!(copy().no>2);
+  if(v.m.length&&!cal)return saidOk(v);
+  qid=v.id;$('qi').textContent=`«${v.t}»${v.due?', '+date(noon(v.due)):''}. ${soon}`;$('qm').hidden=v.m.length>0;$('qc').hidden=$('qa').hidden=!cal;
+  if(!v.m.length)chips(v,suggest(v.t));$('qd').showModal()}
+function saidOk(v){if(v.due)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):'Apuntado',()=>{copy({no:0});toCal(v)},'Añadir al calendario');
+  else toast(v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')}
+const chips=(v,ids)=>{const M=moms(),f=document.activeElement?.id;$('s1').innerHTML=[...ids.map(i=>M.find(m=>m.id===i)).filter(Boolean),...M.filter(m=>!ids.includes(m.id))].map(m=>`<button id="s-${esc(m.id)}" data-s="${esc(m.id)}" aria-pressed="${v.m.includes(m.id)}">${esc(m.name)}</button>`).join('');if(f?.startsWith('s-'))$(f)?.focus()};
+function choose(id){const v={...all.get(qid)};v.m=v.m.includes(id)?v.m.filter(i=>i!==id):[...v.m,id];save(v);
+  if($('qc').hidden){$('qd').close();saidOk(v)}else chips(v,suggest(v.t))}
+$('qa').onclick=()=>{$('qd').close();copy({no:0});toCal(all.get(qid))};
+$('qn').onclick=()=>{$('qd').close();const v=all.get(qid);if($('qc').hidden)return saidOk(v);const no=(copy().no||0)+1;copy({no});if(no===3)toast('Ya no te preguntaré por el calendario. Tendrás el botón al abrir cada tarea')};
 $('cal').onclick=()=>toCal({id:cur,t:$('t').value.trim()||all.get(cur).t,due:$('du').value,min:+$('mi').value||10,every:+$('ev').value,take:$('tk').value.trim()});
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;let v=null;try{v=clean(JSON.parse(await f.text()))}catch{}
@@ -158,10 +165,7 @@ $('du').addEventListener('input',week);
 
 // Momento propuesto según la tarea, cuando se guarda sin ninguno.
 const HINTS=[[/receta|medic|pastilla|jarabe|farmacia/,['farmacia']],[/formulario|imprimir|correo|email|renovar|descargar|inscri|ordenador|web/,['orde','sofa']],[/llam|cita|pregunt|escrib|contest|mensaje|reserv|busc|mirar/,['sofa','cola']],[/cocin|horno|nevera|receta de|descongel/,['cocina']],[/compr|leche|pan |fruta/,['super','casa']],[/recog|devolv|llev|tir|ir a|entreg|correos/,['casa']]];
-function suggest(t){const n=norm(t)+' ',ids=[...new Set(HINTS.filter(([r])=>r.test(n)).flatMap(h=>h[1]))].slice(0,3),b=m=>`<button data-s="${esc(m.id)}">${esc(m.name)}</button>`,M=moms();
-  $('sp').hidden=!ids.length;$('sl').textContent=ids.length?'Otros momentos':'Elige uno';
-  $('s1').innerHTML=ids.map(i=>b(M.find(m=>m.id===i))).join('');$('s2').innerHTML=M.filter(m=>!ids.includes(m.id)).map(b).join('');$('sd').showModal()}
-$('sb').onclick=()=>$('sd').close();$('sn').onclick=()=>{$('sd').close();store()};
+const suggest=t=>{const n=norm(t)+' ';return[...new Set(HINTS.filter(([r])=>r.test(n)).flatMap(h=>h[1]))].slice(0,3)};
 
 function edit(x){other=false;wk=null;week();cur=x?.id||null;touched=new Set;auto=null;fsel=new Set(x?x.m:sel);
   $('edt').textContent=x?'Editar':'Apuntar algo';$('th').hidden=!!x;$('th').textContent=HINT;$('nh').textContent=NHINT;$('del').hidden=!x;
@@ -179,15 +183,14 @@ $('no').onclick=()=>$('ed').close();
 $('del').onclick=()=>{const p=all.get(cur);$('ed').close();if(p){write(p.id,null);toast('Borrado',()=>save(p))}};
 $('f').onsubmit=e=>{e.preventDefault();toDate();if(!$('t').value.trim())return;
   const n=mom($('nm').value);if(n){fsel.add(n);$('nm').value=''}
-  if(fsel.size)store();else suggest($('t').value)};
+  store()};
 function store(){const o=all.get(cur),raw=$('t').value.trim(),t=o?raw:parse(raw,undefined,!$('du').value).t||raw;
   const v={...(o||{id:uid(),k:'i',created:Date.now()}),t,m:[...fsel],min:Math.max(1,Math.round(+$('mi').value)||10),take:$('tk').value.trim(),every:+$('ev').value};
   if($('du').value)v.due=$('du').value;else delete v.due;if(!v.every)delete v.next;delete v.ex;
   // Cada semana con fecha: se repite ese mismo día. Si empieza más tarde, espera hasta entonces.
   if(v.every===7&&v.due){v.wd=noon(v.due).getDay();if(v.due!==o?.due||o?.every!==7){if(left(v)>6)v.next=start(v.due);else delete v.next}}else delete v.wd;
   $('ed').close();save(v);
-  if(!o&&v.due)offer(v);
-  else if(!o)toast(v.next>Date.now()?'Apuntado. Saldrá el '+date(v.next):v.m.length?'Apuntado. Saldrá cuando sea el momento':'Apuntado, sin momento')};
+  if(!o)offer(v)};
 
 
 // Voz: solo donde el navegador la ofrece.

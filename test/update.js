@@ -16,7 +16,7 @@ const release = v => { const f = path.join(dir, 'app.css'); fs.writeFileSync(f, 
   let p = await c.newPage(); p.setDefaultTimeout(8000);
   const seen = () => p.evaluate(() => [document.getElementById('ver').textContent.slice(8), getComputedStyle(document.documentElement).getPropertyValue('--v').replace(/"/g, '')]);
   await p.goto(url); await p.waitForFunction(() => navigator.serviceWorker.controller);
-  await p.click('#add'); await p.fill('#t', 'Dato que no se pierde'); await p.click('#f .main'); await p.click('#sn');
+  await p.click('#add'); await p.fill('#t', 'Dato que no se pierde'); await p.click('#f .main'); await p.click('#qn');
   // Versión a medias en el servidor: se queda la anterior, entera.
   const old = fs.readFileSync(path.join(dir, 'app.css')); release('9.0'); stale['app.css'] = old;
   const base = await seen(); await p.reload(); await p.waitForTimeout(1500);

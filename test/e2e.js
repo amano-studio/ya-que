@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => {
   assert.equal(await p.inputValue('#nm'), ''); assert.notEqual(await p.inputValue('#du'), '');
   await p.fill('#nm', 'Recojo a mi hijo del cole');
   if (shots) { await p.screenshot({path: shots + '/5.png'}); await p.locator('#ed').evaluate(d => d.scrollTo(0, 9999)); await p.screenshot({path: shots + '/6.png'}); }
-  await p.click('#f .main'); await p.click('#ca');
+  await p.click('#f .main'); await p.click('#qa');
   assert.match(await p.innerText('#moms'), /recojo a mi hijo del cole/); assert.doesNotMatch(await p.innerText('#moms'), /hoy/i);
   // día de la semana: botones con las próximas fechas
   const day = async t => { await p.click('#add'); await p.fill('#t', t); };
@@ -49,25 +49,25 @@ const srv = http.createServer((q, r) => {
   await p.fill('#t', 'Llamar al banco el lunes y preguntar'); assert.equal(await p.inputValue('#du'), due); assert.equal(await p.locator('#wr button:nth-child(3)').getAttribute('aria-pressed'), 'true');
   await p.click('#f .main');
   // sin momento: propone
-  assert.deepEqual(await p.locator('#s1 button').allInnerTexts(), ['estoy en el sofá', 'me toca esperar']);
+  assert.deepEqual((await p.locator('#s1 button').allInnerTexts()).slice(0, 2), ['estoy en el sofá', 'me toca esperar']); assert.equal(await p.isVisible('#qa'), true);
   if (shots) await p.screenshot({path: shots + '/8.png'});
-  await p.click('#s1 button'); if (shots) await p.screenshot({path: shots + '/k0.png'}); await p.click('#cx'); assert.equal(await p.locator('dialog[open]').count(), 0);
+  await p.click('#s1 button'); if (shots) await p.screenshot({path: shots + '/k0.png'}); await p.click('#qn'); assert.equal(await p.locator('dialog[open]').count(), 0);
   const saved = t => p.evaluate(t => JSON.parse(localStorage.yaque).find(x => x.t === t), t);
   let x = await saved('Llamar al banco y preguntar'); assert.equal(x.due, due); assert.deepEqual(x.m, ['sofa']);
-  await day('Cenar fuera el jueves'); await p.click('#w-n'); await p.click('#f .main'); await p.click('#sn');
+  await day('Cenar fuera el jueves'); await p.click('#w-n'); await p.click('#f .main'); assert.equal(await p.isVisible('#qa'), false); await p.click('#s-casa'); assert.equal(await p.isVisible('#qd'), false);
   x = await saved('Cenar fuera el jueves'); assert.equal(x.due, undefined);
-  await day('Regar cada lunes'); await p.click('#f .main'); await p.click('#sn'); await p.click('#cx');
-  await day('Ver a Ana mañana'); await p.click('#f .main'); await p.click('#sn'); await p.click('#cx');
+  await day('Regar cada lunes'); await p.click('#f .main'); await p.click('#qn');
+  await day('Ver a Ana mañana'); await p.click('#f .main'); await p.click('#qn');
   x = await saved('Regar'); assert.equal(x.wd, 1); const first = x.due;
   if (!x.next) { await p.click('#ok-' + x.id); x = await saved('Regar');
     assert.equal(Math.round((new Date(x.due + 'T12:00') - new Date(first + 'T12:00')) / 864e5), 7); }
   assert.equal(new Date(x.next).getDay(), 1);
   await p.evaluate(() => scrollTo(0, 0)); if (shots) await p.screenshot({path: shots + '/9.png'});
   // calendario: aviso tras apuntar, ficha, Android y resto
-  await day('Pagar el recibo mañana'); assert.equal(await p.isVisible('#cal'), false); await p.click('#f .main'); await p.click('#sn');
+  await day('Pagar el recibo mañana'); assert.equal(await p.isVisible('#cal'), false); await p.click('#f .main'); assert.equal(await p.isVisible('#qa'), false); await p.click('#qn');
   assert.equal(await p.innerText('#undo'), 'Añadir al calendario'); if (shots) await p.screenshot({path: shots + '/k1.png'});
   let [ics] = await Promise.all([p.waitForEvent('download'), p.click('#undo')]); assert.match(fs.readFileSync(await ics.path(), 'utf8'), /SUMMARY:Pagar el recibo/);
-  await day('Otra cosa mañana'); await p.click('#f .main'); await p.click('#sn'); assert.equal(await p.isVisible('#cd'), true); await p.click('#cx');
+  await day('Otra cosa mañana'); await p.click('#f .main'); assert.equal(await p.isVisible('#qa'), true); await p.click('#qn');
   x = await saved('Pagar el recibo'); await p.click('#tx-' + x.id); await p.locator('#cal').scrollIntoViewIfNeeded(); if (shots) await p.screenshot({path: shots + '/k2.png'});
   await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', {value: 'Android', configurable: true}); window.open = u => { window.opened = u; }; });
   await p.click('#cal'); assert.match(await p.evaluate(() => window.opened), /^https:\/\/calendar\.google\.com\/.*Pagar/);

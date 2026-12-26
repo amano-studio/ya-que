@@ -31,6 +31,7 @@ li .tx{flex:1;text-align:left;border:0;padding:6px 0;border-radius:6px}
 .bag{background:var(--acc);color:var(--onacc);border-radius:16px;padding:16px 18px;margin-top:20px}
 .bag h3{margin:0 0 8px}.bag label{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:20px;font-weight:600}
 .bag input{width:22px;height:22px;accent-color:var(--sun)}.bag :checked+span{text-decoration:line-through;opacity:.7}
+#qt{outline:0}#qi{font-size:15px;overflow-wrap:anywhere}
 .empty{padding:28px 0}.empty p{max-width:52ch;margin:10px 0 18px}
 details{margin-top:28px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:600}
 input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}
@@ -57,4 +58,3 @@ dialog .row{margin-top:6px}.end{margin-top:22px!important;justify-content:flex-e
 @media(min-width:900px){.sunin{position:sticky}}
 #wk{border:1.5px solid var(--acc);border-radius:14px;padding:12px;margin-top:10px}#wk .lab{margin:0}
 .tip{border:1.5px solid var(--acc);border-radius:16px;padding:14px 16px;margin:16px 0}.tip p{font-size:14px;color:var(--soft)}.tip .row{margin-top:10px}#cw{margin-top:10px}
-#cdt{outline:0}#cdt+.hint{font-size:15px;margin-top:10px;overflow-wrap:anywhere}
