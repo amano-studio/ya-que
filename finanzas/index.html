@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mis finanzas</title>
+<meta name="claude:search" content="App de finanzas personales en español para un sueldo ajustado: reparte lo que sobra cada mes entre adelantar el préstamo del coche y llenar el colchón de emergencia. Se apuntan gastos fijos y del día a día, se cierra cada mes y se proyecta a largo plazo con un gráfico. Cabecera amarilla con una carretera y señales. También: presupuesto, control de gastos, calculadora de amortización.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="app.css"></head><body>
+<nav aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#mes">Este mes</a><a href="#proyeccion">Proyección</a><a href="#datos">Mis datos</a></nav>
+<div id="aviso" hidden></div>
+<main>
+<section id="v-resumen">
+  <div class="sol"><div class="ancho"><h1 id="titular"></h1><p id="bajada"></p></div><svg id="via" role="img"></svg></div>
+  <div class="ancho dos">
+    <div id="plan"></div>
+    <div><h2>A dónde va tu sueldo</h2><div id="barra"></div></div>
+  </div>
+  <div class="ancho dos" id="metas"></div>
+</section>
+<section id="v-mes" hidden>
+  <div class="ancho">
+    <h1 id="mt"></h1><p id="ms" class="flojo"></p>
+    <form id="fa">
+      <label>Importe<input id="fi" inputmode="decimal" placeholder="0,00 €" autocomplete="off" required></label>
+      <label>¿En qué?<select id="fc"></select></label>
+      <label>Nota <input id="fn" maxlength="60" placeholder="Opcional" autocomplete="off"></label>
+      <label>Día<input id="ff" type="date"></label>
+      <button class="pri">Apuntar</button>
+    </form>
+  </div>
+  <div class="ancho dos"><div><h2>Lo previsto y lo gastado</h2><div id="cats"></div></div><div><h2>Apuntes</h2><div id="movs"></div></div></div>
+</section>
+<section id="v-proyeccion" hidden>
+  <div class="ancho"><h1 id="pt"></h1><p id="ps" class="flojo"></p></div>
+  <div class="ancho proy">
+    <div>
+      <div class="fila" id="hz" role="group" aria-label="Años a la vista"></div>
+      <div class="ley" id="ley"></div>
+      <div class="graf"><svg id="gr" tabindex="0" role="img" aria-label="Evolución de la deuda del coche, el colchón y el ahorro libre. La tabla por años está debajo."></svg><div id="tip" hidden></div></div>
+      <details><summary>Ver la tabla por años</summary><div class="scroll"><table id="ta"></table></div></details>
+    </div>
+    <div class="mandos">
+      <label for="rep">De lo que sobra, al coche <b id="repv"></b></label><input type="range" id="rep" min="0" max="100" step="5"><p class="flojo" id="reph"></p>
+      <label for="mej">¿Y si encontraras algo más al mes? <b id="mejv"></b></label><input type="range" id="mej" min="0" max="300" step="10" value="0"><p class="flojo" id="mejh"></p>
+    </div>
+  </div>
+  <div class="ancho"><h2>Tres maneras de hacerlo</h2><div id="comp"></div></div>
+  <div class="ancho dos">
+    <div><h2>Gastos e ingresos que ya ves venir</h2><p class="flojo">Una avería, las vacaciones, la devolución de la renta. Se suman a la proyección en su mes.</p>
+      <form id="fe"><label>Qué es<input id="en" maxlength="60" autocomplete="off" required></label><label>Importe<input id="ea" inputmode="decimal" autocomplete="off" required></label>
+      <label>Tipo<select id="et"><option value="-1">Gasto</option><option value="1">Ingreso</option></select></label><label>Mes<select id="em"></select></label><button>Añadir</button></form><div id="evs"></div></div>
+    <div><h2>Supuestos</h2><p class="flojo">Nadie sabe el futuro: cámbialos y mira cuánto se mueve el resultado. Los importes son euros de cada año: con la subida de precios, comprarán menos que hoy.</p><div id="sup" class="campos"></div></div>
+  </div>
+</section>
+<section id="v-datos" hidden>
+  <div class="ancho"><h1>Mis datos</h1><p class="flojo">Todo se guarda solo según escribes.</p><div id="libre" aria-live="polite"></div></div>
+  <div class="ancho dos">
+    <div><h2>Sueldo</h2><div class="campos" id="d-sueldo"></div>
+      <h2>Gastos fijos</h2><p class="flojo">Los que no son mensuales se reparten entre los meses, para que no te pillen por sorpresa.</p><div id="d-fijos"></div>
+      <h2>Día a día</h2><p class="flojo">Lo que calculas gastar cada mes.</p><div id="d-dia"></div></div>
+    <div><h2>Coche</h2><p class="flojo">Los datos están en el contrato o en la app de tu financiera. Al adelantar dinero se supone que mantienes la cuota y acortas el plazo.</p><div class="campos" id="d-coche"></div>
+      <h2>Colchón</h2><div class="campos" id="d-colchon"></div>
+      <h2>Copia de seguridad</h2><p class="flojo" id="donde"></p><div class="fila"><button id="exp">Guardar copia</button><button id="cop">Copiar como texto</button><button id="imp">Recuperar copia</button><button id="cero">Empezar de cero</button></div><input type="file" id="fich" accept=".json,application/json,text/plain" hidden></div>
+  </div>
+</section>
+</main>
+<dialog id="cierre"><form><h2 id="ct"></h2><p class="flojo">Pon lo que has apartado de verdad. La cuota normal del coche ya se cuenta aparte.</p>
+<div class="campos"><label id="lcoche">Extra al coche<input id="cc" inputmode="decimal"></label><label>Al colchón<input id="ck" inputmode="decimal"></label><label id="llib">Al ahorro libre<input id="cl" inputmode="decimal"></label></div>
+<p class="flojo">Si has tenido que sacar dinero, ponlo en negativo.</p><div class="fila fin"><button type="button" data-do="no">Cancelar</button><button class="pri">Cerrar el mes</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="calc.js"></script><script src="app.js"></script>
+</body></html>
