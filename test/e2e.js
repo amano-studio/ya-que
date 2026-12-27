@@ -78,6 +78,13 @@ const srv = http.createServer((q, r) => {
   await p.click('#cn'); assert.equal(await p.locator('.tip').count(), 0);
   await p.evaluate(() => localStorage.removeItem('yaque-copia')); await p.reload(); if (shots) await p.screenshot({path: shots + '/k3.png', fullPage: true});
   await Promise.all([p.waitForEvent('download'), p.click('#cy')]); assert.equal(await p.locator('.tip').count(), 0);
+  // nada cabe en el tiempo elegido
+  await p.evaluate(() => { window.before = localStorage.yaque; localStorage.yaque = JSON.stringify([{id: 'a', k: 'i', t: 'Uno', m: ['casa'], min: 10, take: '', every: 0, created: Date.now()}]); sessionStorage.b = window.before; }); await p.reload();
+  for (const m of [0, 1]) { if (m) await p.click('[data-m=casa]'); await p.click('[data-t="5"]');
+    assert.equal(await p.innerText('#ttl'), 'No cabe nada en 5 min'); assert.equal(await p.innerText('#sub'), 'Lo más corto son 10 min'); }
+  if (shots) await p.screenshot({path: shots + '/t5.png'});
+  await p.click('[data-t="15"]'); assert.equal(await p.innerText('#ttl'), 'Aprovecha y…');
+  await p.evaluate(() => { localStorage.yaque = sessionStorage.b; }); await p.reload();
   // ocultar un momento de serie
   await p.evaluate(() => { const a = JSON.parse(localStorage.yaque).filter(x => !(x.k === 'i' && x.m.includes('cocina'))); localStorage.yaque = JSON.stringify(a); }); await p.reload();
   await p.click('#mg'); assert.equal(await p.isDisabled('#h-casa'), true); await p.click('#h-cocina'); assert.equal(await p.innerText('#h-cocina'), 'Mostrar');

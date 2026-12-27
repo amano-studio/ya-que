@@ -57,8 +57,8 @@ function draw(){
   if(!items().length){$('ttl').textContent='Aún no hay nada esperando';$('sub').textContent='';
     h=`<div class="empty"><p>Apunta esas cosas pequeñas que no tienen hora: devolver algo, comprar pilas, hacer una llamada. Di en qué momento encajan y olvídate. Cuando llegue ese momento, márcalo y aquí saldrá todo lo que puedes aprovechar.</p><button id="ex">Probar con ejemplos</button></div>`}
   else{
-    $('ttl').textContent=sel.size?(y.length?'Aprovecha y…':S.length?'No cabe nada en '+dur(time):'Nada pendiente para esto'):q?'Resultados':time?'Te cabe en '+dur(time):'Esperando su momento';
-    $('sub').textContent=y.length?`${y.length} ${y.length>1?'cosas':'cosa'}, ${dur(y.reduce((a,x)=>a+x.min,0))} en total`:'';
+    $('ttl').textContent=sel.size?(y.length?'Aprovecha y…':S.length?'No cabe nada en '+dur(time):'Nada pendiente para esto'):q?'Resultados':time?(y.length||!S.length?'Te cabe en ':'No cabe nada en ')+dur(time):'Esperando su momento';
+    $('sub').textContent=y.length?`${y.length} ${y.length>1?'cosas':'cosa'}, ${dur(y.reduce((a,x)=>a+x.min,0))} en total`:n.length?'Lo más corto son '+dur(Math.min(...n.map(x=>x.min))):'';
     const T=[...new Set(y.map(x=>x.take).filter(Boolean))];
     if(sel.size&&T.length)h+=`<div class="bag"><h3>Llévate</h3>${T.map((t,i)=>`<label><input type="checkbox" id="b-${i}" data-b="${esc(t)}" ${bag.has(t)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>`;
     h+=ul(y);
