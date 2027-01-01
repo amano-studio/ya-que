@@ -14,7 +14,7 @@
   const mas = (ym, n) => { const [y, m] = ym.split('-').map(Number), t = y * 12 + m - 1 + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; };
   const dif = (a, b) => { const [y, m] = a.split('-').map(Number), [z, n] = b.split('-').map(Number); return (y - z) * 12 + m - n; };
 
-  const vacio = () => ({v: 1, ts: 0, ejemplo: false, sueldo: 0, paga: 0, pagas: '', fijos: [], dia: [], coche: {saldo: 0, tin: 0, cuota: 0, com: 0}, colchon: 0, libre: 0, mini: 0, meta: 3, reparto: 60, sup: {sube: 1, inf: 2, tae: 1.5}, eventos: [], movs: [], hist: []});
+  const vacio = () => ({v: 1, ts: 0, ejemplo: false, sueldo: 0, paga: 0, pagas: '', fijos: [], dia: [], coche: {saldo: 0, tin: 0, cuota: 0, com: 0}, colchon: 0, libre: 0, mini: 0, meta: 3, reparto: 60, extra: 100, sup: {sube: 1, inf: 2, tae: 1.5}, eventos: [], movs: [], hist: []});
 
   // Completa lo que falte y descarta lo que no tenga la forma esperada (copias antiguas o dañadas).
   const limpia = s => {
@@ -25,7 +25,7 @@
       fijos: l(s.fijos).map(f => ({id: id(f.id), n: txt(f.n), a: pos(f.a, 0), cada: CADA[f.cada] ? +f.cada : 1})),
       dia: l(s.dia).map(f => ({id: id(f.id), n: txt(f.n), a: pos(f.a, 0)})),
       coche: {saldo: pos(s.coche?.saldo, 0), tin: pos(s.coche?.tin, 0), cuota: pos(s.coche?.cuota, 0), com: pos(s.coche?.com, 0)},
-      colchon: pos(s.colchon, 0), libre: pos(s.libre, 0), mini: pos(s.mini, 0), meta: Math.min(24, pos(s.meta, 3)), reparto: Math.min(100, pos(s.reparto, 60)),
+      colchon: pos(s.colchon, 0), libre: pos(s.libre, 0), mini: pos(s.mini, 0), meta: Math.min(24, pos(s.meta, 3)), reparto: Math.min(100, pos(s.reparto, 60)), extra: pos(s.extra, 100),
       sup: {sube: n(s.sup?.sube, 1), inf: n(s.sup?.inf, 2), tae: n(s.sup?.tae, 1.5)},
       eventos: l(s.eventos).filter(e => ym(e.m)).map(e => ({id: id(e.id), n: txt(e.n), a: n(e.a, 0), m: e.m})),
       movs: l(s.movs).filter(e => /^\d{4}-\d\d-\d\d$/.test(e.f)).map(e => ({id: id(e.id), f: e.f, a: pos(e.a, 0), c: txt(e.c), n: txt(e.n)})),
@@ -100,6 +100,14 @@
     return {filas, hito, intereses, meta0, desde};
   };
 
+  // Préstamo francés mes a mes: con la cuota sola y adelantando «extra» cada mes (se mantiene la cuota y se acorta el plazo).
+  // El extra se paga junto a la cuota, así que baja los intereses a partir del mes siguiente.
+  const compara = (k, extra, desde) => {
+    const pasa = (x, max) => { const l = []; let c = k.saldo; while (c > .005 && l.length < max) { const int = c * k.tin / 1200, cu = Math.min(k.cuota, c + int); c += int - cu; const e = Math.min(x, c * (1 + k.com / 100)); c -= e / (1 + k.com / 100); if (c < .005) c = 0; l.push({int, com: e - e / (1 + k.com / 100), car: c}); } return {l, fin: c > 0 ? null : l.length}; };
+    const a = pasa(0, 600), b = pasa(extra, 600); let acum = 0;
+    return {solo: a.fin, con: b.fin, filas: a.l.map((x, i) => { const y = b.l[i] || {int: 0, com: 0, car: 0}, quita = x.int - y.int - y.com; acum += quita; return {m: mas(desde, i), solo: x.int, con: y.int + y.com, quita, acum, car: y.car}; })};
+  };
+
   // Aplica un mes cerrado a los saldos.
   const cierra = (s, ym, {coche, colchon, libre}) => {
     const k = s.coche, int = k.saldo * k.tin / 1200;
@@ -113,6 +121,6 @@
     return s;
   };
 
-  const api = {CADA, num, suma, mas, dif, vacio, limpia, nid, fijosMes, diaMes, cuotaMes, margen, mes, inicio, simula, cierra};
+  const api = {CADA, num, suma, mas, dif, vacio, limpia, nid, fijosMes, diaMes, cuotaMes, margen, mes, inicio, simula, compara, cierra};
   if (typeof module === 'object') module.exports = api; else root.Calc = api;
 })(this);

@@ -23,6 +23,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], f = pat
   await p.click('nav a[href="#proyeccion"]'); const t0 = await p.innerText('#pt'); await p.locator('#mej').fill('100'); assert.notEqual(await p.innerText('#pt'), t0); assert.match(await p.innerText('#mejh'), /antes/);
   await p.fill('#en', 'Avería'); await p.fill('#ea', '400'); await p.click('#fe button'); assert.match(await p.innerText('#evs'), /-400/);
   await p.hover('#gr'); assert.match(await p.innerText('#tip'), /Colchón/); await foto(p, 'p-proy'); await p.click('#evs .x');
+  await p.fill('#k-extra', '350'); assert.match(await p.innerText('#qr'), /Te ahorras .* antes/); assert.ok(await p.locator('#qt tbody tr').count() > 10); await foto(p, 'p-quita');
   // cerrar el mes y deshacer
   await p.click('nav a[href="#resumen"]'); await p.click('[data-do=cerrar]'); assert.match(await p.inputValue('#cc'), /^2\d\d/); await foto(p, 'p-cierre'); await p.click('#cierre .pri');
   assert.match(await p.innerText('#plan'), /ya está cerrado/); assert.match(await p.innerText('#metas'), /Has quitado/); await foto(p, 'p-cerrado');

@@ -168,6 +168,13 @@ const proyeccion = () => {
 
   const ops = [['Solo la cuota', q], [`Tu reparto (${S.reparto} % al coche)`, R], ['Todo al coche', C.simula(S, {desde: R.desde, reparto: 100})]], mx = Math.max(1, ...ops.map(x => x[1].hito.coche || 0));
   $('comp').innerHTML = S.coche.saldo > 0 ? ops.map(([n, r]) => `<div class="via3"><h3>${n}</h3><div class="med"><i style="width:${(r.hito.coche ?? mx) / mx * 100}%;background:var(--coche)"></i></div><p class="flojo" style="max-width:none">${r.hito.coche === null ? 'El coche no se termina de pagar.' : `Coche pagado en ${plazo(r.hito.coche)}, con ${eur(r.intereses)} de intereses${S.coche.com ? ' y comisiones' : ''}.`} Dentro de un año tendrías ${eur(r.filas[11].col + r.filas[11].lib)} guardados${r.hito.colchon ? ` y el colchón estaría completo en ${plazo(r.hito.colchon)}` : ''}.</p></div>`).join('') + (S.coche.tin > S.sup.tae ? `<p class="flojo" style="margin-top:20px">El coche te cuesta un ${txt(S.coche.tin)} % y el ahorro te da un ${txt(S.sup.tae) || 0} %, así que adelantar sale más barato. Pero ese dinero ya no vuelve si se rompe la lavadora: por eso primero va el colchón mínimo.</p>` : '') : '<p class="flojo" style="margin-top:8px">Solo tiene sentido mientras hay deuda del coche.</p>';
+  const k = S.coche, hayq = k.saldo > 0 && q.hito.coche !== null; $('quita').hidden = !hayq;
+  if (hayq) {
+    if (document.activeElement !== $('k-extra')) $('k-extra').value = txt(S.extra);
+    const c = C.compara(k, S.extra, R.desde);
+    $('qr').textContent = S.extra ? `Te ahorras ${eur(c.filas.at(-1).acum)} en intereses y acabas en ${largo(C.mas(R.desde, c.con - 1))}, ${c.solo > c.con ? plazo(c.solo - c.con) + ' antes' : 'el mismo mes'}.` : 'Pon una cantidad para ver el ahorro.';
+    $('qt').innerHTML = '<thead><tr><th>Mes</th><th>Interés sin amortizar</th><th>Interés amortizando</th><th>Te quitas</th><th>Ahorro total</th><th>Te queda por pagar</th></tr></thead><tbody>' + c.filas.map(x => `<tr><td>${corto(x.m)}</td><td>${n2.format(x.solo)}</td><td>${n2.format(x.con)}</td><td><b>${n2.format(Math.abs(x.quita) < .005 ? 0 : x.quita)}</b></td><td>${n2.format(Math.abs(x.acum) < .005 ? 0 : x.acum)}</td><td>${eur(x.car)}</td></tr>`).join('') + '</tbody>';
+  }
   $('evs').innerHTML = `<ul class="lista">${[...S.eventos].sort((a, b) => a.m < b.m ? -1 : 1).map(e => `<li><span>${esc(e.n)}<small>${largo(e.m)}${e.m < R.desde ? ' (ya pasó)' : ''}</small></span><b>${e.a > 0 ? '+' : ''}${eur(e.a)}</b><button class="x" data-ev="${e.id}" aria-label="Quitar ${esc(e.n)}">×</button></li>`).join('')}</ul>`;
 };
 const dibuja = () => {

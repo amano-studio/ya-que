@@ -51,3 +51,9 @@ test('una copia dañada no rompe nada', () => {
   assert.equal(s.sueldo, 1200); assert.equal(s.fijos.length, 1); assert.match(s.fijos[0].id, /^[\w-]+$/); assert.equal(s.eventos.length, 0);
   assert.ok(C.simula(s, {desde}).filas.length);
 });
+test('interés que se quita mes a mes: cuadra con el cuadro de un préstamo francés', () => {
+  const k = {saldo: 10000, tin: 6, cuota: 200, com: 0}, r = C.compara(k, 300, desde);
+  cerca(r.filas[0].quita, 0); cerca(r.filas[1].quita, 1.5); cerca(r.filas[2].quita, 1.5 + 301.5 * .005);
+  const s = base({sueldo: 500, fijos: [], dia: [], meta: 0, mini: 0, reparto: 100, coche: k}), sim = C.simula(s, {desde}), solo = C.simula(s, {desde, modo: 'cuota'});
+  assert.equal(r.con, sim.hito.coche); assert.equal(r.solo, solo.hito.coche); cerca(r.filas.at(-1).acum, solo.intereses - sim.intereses);
+});

@@ -57,3 +57,4 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);min-height:56px;z-index:5}#toast button{border-color:currentColor}
 main{padding-bottom:90px}
 h2+.flojo{margin-top:6px}.mandos label{display:flex;justify-content:space-between;gap:12px}.mandos label b{white-space:nowrap}
+.alto{max-height:440px;overflow-y:auto;margin-top:14px}.alto th{position:sticky;top:0;background:var(--bg);white-space:normal;vertical-align:bottom}#qr{font-weight:600;font-size:18px;margin-top:14px}
